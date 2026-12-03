@@ -383,6 +383,7 @@ Step 5 is the one nobody has published and the one the whole design leans on.
 ## 16. What was read, and what is not known
 
 Read on 2026-12-03, each once, by reader agents returning summaries. Figures are as those summaries gave them.
+The four research files are kept as written in `2026-12-03-verification-research/`, with an index.
 
 - **A survey of the frontier.** TestSuiteBench (arXiv 2610.13065); a critic pass killing about 78% of
   surviving planted mistakes, with no benefit shown from a second vendor (arXiv 2607.23002); single-agent
