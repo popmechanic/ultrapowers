@@ -75,6 +75,10 @@ li{margin-bottom:8px}
 .steps div{display:grid;grid-template-columns:44px 1fr;gap:0;padding:14px 0;border-bottom:1px solid var(--rule);font-size:17.5px;line-height:1.5}
 .steps b{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--accent);padding-top:3px}
 .steps em{display:block;color:var(--muted);font-size:16px}
+.motto{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.01em;border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:28px 0 28px;text-wrap:balance}
+.receipt{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;margin:8px 0 14px;overflow-x:auto;white-space:pre;color:var(--ink)}
+.receipt b{font-weight:500;color:var(--accent)}
+.note{font-family:var(--mono);font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 28px}
 footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:13.5px;color:var(--muted);line-height:1.6}
 @media (max-width:520px){
   body{font-size:18px}
@@ -352,19 +356,218 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
   <figcaption>Figure 4. The shadow run. Nobody writes this test. The business's own week is the test.</figcaption>
 </figure>
 
-<p>Three judges look at every candidate.</p>
-
-<ul>
-  <li><strong>Its own probes.</strong> The owner's request is restated as one sentence: do this, see that. The owner confirms it in one touch. Each behaviour gets one command that computes a fact.</li>
-  <li><strong>Every earlier probe.</strong> The room keeps the probes from every past election, the way a court keeps case law. A new change must keep all the old promises.</li>
-  <li><strong>The shadow run.</strong> The candidate is fed the same real events as production. Money paths are plain code, so their results can be compared exactly. The report is something an owner can read: these invoices match, these two differ, here they are.</li>
-</ul>
+<p>That picture is the heart of the gate: the same events, two versions, and a difference a person can read. Money paths are plain code, so their results can be compared exactly. How the difference is found, described and signed has a section of its own, which comes next.</p>
 
 <p>Because a candidate is a copy, two further checks become simple arithmetic. Run a data change forward, then backward, and compare with the original: now "this can be undone" is a computed fact. Install an appliance, remove it, and compare: an appliance that leaves anything behind is not eligible.</p>
 
 <p>Then the owner chooses. The copy was the rehearsal. The elected change is applied to live data, and its undo step is held for a set period. Before the choice, the receipt says plainly what un-choosing would cost.</p>
 
 <p>For changes that are a matter of taste, the gate can build several candidates and let the owner live with each. Every election is kept, so the room can be opened as it stood on any past day.</p>
+
+<h2>How a change is judged</h2>
+
+<p>We rewrote this part a day after the rest, and it changed more than anything else on the page.</p>
+
+<p>Our first draft judged a candidate the way our factory judges a builder's work: with probes, small commands that each compute one fact, kept from one election to the next like case law. We no longer think that is good enough for a room. A probe checks one thing that the author of the change thought to check, and the mistakes that hurt are the ones nobody thought of. One recent benchmark found that test suites written by AI agents caught fewer than six in ten deliberately planted mistakes. We read that figure once and have not reproduced it, but it matches what we have seen.</p>
+
+<p>A written specification has the same weakness one level up. Somebody has to write it, and only the person who asked can say whether it is right.</p>
+
+<p>A room has something better than either. It already contains one thing its owner trusts: the version running today. So a change is never checked against a description of what it ought to do. It is compared with today's version, and the owner is shown exactly what would be different.</p>
+
+<p class="motto">Production is the specification. The owner signs differences.</p>
+
+<p>Four laws follow from that.</p>
+
+<ol class="rules">
+  <li><span><strong>Production is the specification.</strong> A change is described and judged as a difference from the version the owner already trusts.</span></li>
+  <li><span><strong>Models propose, and nothing a model says is evidence.</strong> A model may offer a candidate, a situation to try, or a sentence describing a difference. Each is checked by running it. No model's opinion passes or fails a change.</span></li>
+  <li><span><strong>Checks belong to the room, not to the change.</strong> Every room is built from the same parts, so the rules that must always hold are written once and inherited by every change in every room.</span></li>
+  <li><span><strong>Builders sit a sealed exam.</strong> The agent writing a change cannot see or touch the checks, so many attempts cannot learn to pass them wrongly. The exam holds only rules the builder was told and cases the owner has ruled on.</span></li>
+</ol>
+
+<p>We also spend our effort in a fixed order. Make a mistake impossible before trying to catch it: an appliance that was never handed the invoices cannot alter one, for any input, and no test is needed to know that. Next comes a short list of sentences that must always be true, such as "the books balance" and "an issued invoice never changes." They are checked inside every write, and a write that would break one is refused. This layer does not depend on anyone having foreseen the bug, and it holds with every agent switched off. Only after those two does the gate go looking for differences.</p>
+
+<h3>The signed difference</h3>
+
+<p>Today's version and the candidate are given the same situations. Everything that comes out differently is collected: entries in the ledger, outside acts each would propose, and what each seat can see. A model then guesses the shortest rule that describes those differences. The machine tests the guess against every case, and accepts it only if it predicts every difference and predicts none that did not happen.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 450" role="img" aria-label="The same situations are run through today's version and the candidate. Every difference is collected. A short sentence is fitted to the differences and checked against every case, and the owner signs that sentence.">
+    <defs>
+      <marker id="f6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="300" y="20" width="260" height="46" rx="3"/>
+    <text x="430" y="48" text-anchor="middle">the same situations to both</text>
+    <polyline class="ln" points="430,66 430,92 230,92 230,118" marker-end="url(#f6a)"/>
+    <polyline class="la" points="430,92 630,92 630,118" marker-end="url(#f6b)"/>
+
+    <rect class="bx" x="90" y="120" width="280" height="64" rx="3"/>
+    <circle class="gold" cx="112" cy="146" r="6"/>
+    <text class="th" x="128" y="151">Today's version</text>
+    <text class="tm" x="108" y="172">the one the owner trusts</text>
+
+    <rect class="ba" x="490" y="120" width="280" height="64" rx="3"/>
+    <text class="th ta" x="508" y="151">Candidate</text>
+    <text class="tm" x="508" y="172">the proposed change</text>
+
+    <polyline class="ln" points="230,184 230,238 288,238" marker-end="url(#f6a)"/>
+    <polyline class="la" points="630,184 630,238 572,238" marker-end="url(#f6b)"/>
+    <rect class="bx" x="290" y="214" width="280" height="48" rx="3"/>
+    <text x="430" y="243" text-anchor="middle">every difference, collected</text>
+
+    <line class="ln" x1="430" y1="262" x2="430" y2="318" marker-end="url(#f6a)"/>
+    <text class="tm" x="444" y="286">a model guesses the rule;</text>
+    <text class="tm" x="444" y="303">the machine checks it fits every case</text>
+
+    <rect class="ba" x="170" y="320" width="520" height="76" rx="3"/>
+    <text x="430" y="350" text-anchor="middle">Jobs outside the home county, dated on or after 3 Dec,</text>
+    <text x="430" y="370" text-anchor="middle">total 3% more. Nothing else changes.</text>
+    <text class="ta" x="430" y="426" text-anchor="middle">the owner signs this sentence</text>
+  </svg>
+  </div>
+  <figcaption>Figure 5. The signed difference. Nobody writes a specification. It is recovered from what the two versions actually do, and then checked for fit.</figcaption>
+</figure>
+
+<p>Two things fall out of this. Nobody has to write down what the change should do. And slop becomes something we can measure: a change whose effect cannot be described by a short rule is doing things nobody asked for, and the gate refuses it.</p>
+
+<p>The words "nothing else changes" carry a lot of weight, so it matters where they come from. For everything outside the powers a candidate was handed, they are true by construction. For everything inside, they rest on the situations the two versions were tried on, and nobody writes those either. They come from three places.</p>
+
+<dl class="parts">
+  <dt>real history</dt><dd>Every recorded event the business has ever had. Complete about the past.</dd>
+  <dt>invented futures</dt><dd>Real history altered in known ways: a date moved across a year end, an invoice split in two, a message delivered twice. Each alteration has a known right relation to the original, so no expected answer is written.</dd>
+  <dt>a miniature business</dt><dd>Two customers, two jobs, a few amounts. Every possible sequence of actions up to a stated length, tried exhaustively.</dd>
+</dl>
+
+<p>Every run also includes a candidate that changes nothing at all. If that one shows a difference, the comparison itself is broken and the whole report is thrown away. And to score the checks on the change in hand, the gate plants deliberate mistakes in it and counts how many are caught.</p>
+
+<h3>The deciding case</h3>
+
+<p>A request in plain words can usually be read more than one way. So agents write several candidates, deliberately from different readings of the same ask. The machine groups them by what they do. Their code is never compared, because what gets elected is a behaviour. Where two groups disagree, the machine searches for the smallest real situation that separates them and puts it to the owner.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 340" role="img" aria-label="Five candidates fall into two groups by behaviour. The smallest case that separates the groups is put to the owner as a question. The answer removes one group and becomes a rule of the room.">
+    <defs>
+      <marker id="f7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="zone" x="40" y="24" width="360" height="118" rx="4"/>
+    <text class="tm" x="56" y="48">BEHAVIOUR A · REFUNDS THE SURCHARGE</text>
+    <rect class="bs" x="60" y="68" width="100" height="50" rx="3"/>
+    <text x="110" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="170" y="68" width="100" height="50" rx="3"/>
+    <text x="220" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="280" y="68" width="100" height="50" rx="3"/>
+    <text x="330" y="98" text-anchor="middle">candidate</text>
+
+    <rect class="zone" x="460" y="24" width="360" height="118" rx="4"/>
+    <text class="tm" x="476" y="48">BEHAVIOUR B · KEEPS IT</text>
+    <rect class="bs" x="480" y="68" width="100" height="50" rx="3"/>
+    <text x="530" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="590" y="68" width="100" height="50" rx="3"/>
+    <text x="640" y="98" text-anchor="middle">candidate</text>
+
+    <polyline class="ln" points="220,142 220,196" marker-end="url(#f7a)"/>
+    <polyline class="ln" points="640,142 640,196" marker-end="url(#f7a)"/>
+
+    <rect class="ba" x="160" y="198" width="540" height="70" rx="3"/>
+    <text class="th" x="430" y="228" text-anchor="middle">A job is part-paid, then voided.</text>
+    <text x="430" y="252" text-anchor="middle">Refund the surcharge, or keep it?</text>
+
+    <line class="ln" x1="430" y1="268" x2="430" y2="296" marker-end="url(#f7a)"/>
+    <text class="ta" x="430" y="320" text-anchor="middle">the owner's answer removes a group and becomes a rule of the room</text>
+  </svg>
+  </div>
+  <figcaption>Figure 6. The deciding case. The owner is asked only where the request was ambiguous, and always about a concrete case from their own business.</figcaption>
+</figure>
+
+<p>Each answer is kept for good, so the room slowly gathers its owner's rulings and never asks the same thing twice. One weakness is plain to us. If every candidate shares the same misreading, no question appears, so silence from this judge is never taken as proof that the request was clear.</p>
+
+<h3>The held emission</h3>
+
+<p>No amount of checking before an election covers a situation that has never happened. So after an election the previous version is kept running, silently, on every live event. Its results are compared with the new version's. A difference the signed sentence predicted is expected. Any other difference holds the outside act at the Broker, and a person is asked before anything leaves.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 400" role="img" aria-label="After an election, each live event runs through the elected version and, silently, the previous version. If their difference fits the signed sentence the outside act is sent. If it does not, the act is held at the Broker and a person is asked.">
+    <defs>
+      <marker id="f8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="330" y="20" width="200" height="44" rx="3"/>
+    <text x="430" y="47" text-anchor="middle">a live event</text>
+    <polyline class="ln" points="430,64 430,90 230,90 230,116" marker-end="url(#f8a)"/>
+    <polyline class="ln dash" points="430,90 630,90 630,116" marker-end="url(#f8a)"/>
+
+    <rect class="bx" x="90" y="118" width="280" height="64" rx="3"/>
+    <circle class="gold" cx="112" cy="144" r="6"/>
+    <text class="th" x="128" y="149">Elected version</text>
+    <text class="tm" x="108" y="170">now production</text>
+
+    <rect class="bs" x="490" y="118" width="280" height="64" rx="3"/>
+    <text class="th" x="508" y="149">Previous version</text>
+    <text class="tm" x="508" y="170">still running, sends nothing</text>
+
+    <polyline class="ln" points="230,182 230,236 258,236" marker-end="url(#f8a)"/>
+    <polyline class="ln dash" points="630,182 630,236 602,236" marker-end="url(#f8a)"/>
+    <rect class="bx" x="260" y="212" width="340" height="48" rx="3"/>
+    <text x="430" y="241" text-anchor="middle">does the difference fit the signed sentence?</text>
+
+    <polyline class="ln" points="330,260 330,300 190,300 190,328" marker-end="url(#f8a)"/>
+    <text x="204" y="292">it fits</text>
+    <rect class="bx" x="90" y="330" width="200" height="46" rx="3"/>
+    <text x="190" y="358" text-anchor="middle">the act is sent</text>
+
+    <polyline class="la" points="530,260 530,300 670,300 670,328" marker-end="url(#f8b)"/>
+    <text class="ta" x="546" y="292">it does not</text>
+    <rect class="ba" x="550" y="330" width="240" height="46" rx="3"/>
+    <text x="670" y="358" text-anchor="middle">held: a person is asked</text>
+  </svg>
+  </div>
+  <figcaption>Figure 7. The held emission. A situation nobody foresaw becomes a question the first time it occurs, before anything irreversible happens.</figcaption>
+</figure>
+
+<p>This is why the Broker matters so much. Anything inside a room can be replayed and put right. Correctness only has to be settled at the one point where an effect leaves. The price is running each event twice, and we have not yet decided how long the old version stays.</p>
+
+<h3>What the owner reads</h3>
+
+<p>All of this arrives as one receipt. No model writes it. It is assembled by code from counted facts. The numbers below are invented to show its shape.</p>
+
+<div class="receipt" role="img" aria-label="An example receipt: the request, the one-sentence difference, how it was established, one question for the owner, and what undoing would cost.">You asked:  add 3% to jobs outside the home county.
+
+<b>What this change does, exactly:</b>
+  Jobs outside the home county, dated on or after 3 Dec, total 3% more.
+  Nothing else changes.
+
+<b>How that was established:</b>
+  4,212 past documents     4,209 identical, 3 differ, all 3 fit the sentence
+  50,000 invented futures  every difference fits the sentence
+  Miniature business       every sequence of up to 6 actions: all rules held
+  New powers               none
+  Planted mistakes         197 of 200 caught
+
+<b>One thing only you can answer:</b>
+  A job is part-paid, then voided. Refund the surcharge, or keep it?
+
+Can be undone until 17 Dec. Undoing would lose: nothing.</div>
+<p class="note">An illustration. Every figure in it is made up.</p>
+
+<p>Some things belong to the eye, and we do not pretend a machine can sign for them. How a screen looks is shown to the owner from a real browser. A drafted email is shown beside what was actually sent on the same occasions, and the amounts inside it come from typed fields that are compared exactly.</p>
+
+<h3>What we have not shown</h3>
+
+<p>None of this is built. Every ingredient has an ancestor: comparing two versions side by side is common practice, asking a question that separates two candidate programs dates from 2010, and a bank that holds a cheque until the customer rules on it is doing something close to the held emission. We searched for each of the three combinations above and did not find them. That search was a day of reading and is no systematic review, so "not found" is the honest wording.</p>
+
+<p>The whole design leans on one question nobody seems to have answered: can a person who does not program tell a right sentence from a subtly wrong one? The studies we read are thin and point both ways. So we will test it ourselves, in this order.</p>
+
+<div class="steps">
+  <div><b>01</b><span>Replay a room's history exactly, with a do-nothing candidate as the control.<em>Stops if the control cannot be made to show zero differences.</em></span></div>
+  <div><b>02</b><span>Fit one sentence to a planted surcharge change.<em>Stops if no short rule fits with nothing left over, or if a wrong rule is accepted.</em></span></div>
+  <div><b>03</b><span>Force a deciding case from one ambiguous request.<em>Stops if candidates written from different readings still collapse into one behaviour.</em></span></div>
+  <div><b>04</b><span>Hold one outside act on an unpredicted difference.<em>Stops if the act can leave before the comparison.</em></span></div>
+  <div><b>05</b><span>Put five real changes, some planted wrong, to someone who does not program.<em>Stops if they cannot tell the right sentences from the wrong ones.</em></span></div>
+</div>
 
 <h2>An agent that lives in the room</h2>
 
@@ -417,12 +620,12 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
     <line class="ln dash" x1="600" y1="278" x2="242" y2="278" marker-end="url(#f5a)"/>
   </svg>
   </div>
-  <figcaption>Figure 5. The operator never deploys to a room. A release becomes a candidate in each room, and each owner elects it in their own time.</figcaption>
+  <figcaption>Figure 8. The operator never deploys to a room. A release becomes a candidate in each room, and each owner elects it in their own time.</figcaption>
 </figure>
 
 <p>A release that changes two invoices in one room and none in twenty-nine tells the operator exactly where to look, before anyone was affected. When the operator does need to look inside a room, they see names and counts and never contents. Each look states a reason and an expiry, and is written to that room's ledger before any answer comes back.</p>
 
-<p>The factory is where our existing tool lives. <a href="https://github.com/popmechanic/ultrapowers">ultrapowers</a> takes a plan, hands its pieces to a pool of AI builders working at the same time on disposable machines, and accepts each piece only when the plan's own probes pass. The person stays close to planning and far from implementation. The gate is that same idea, proof by probes and a human who chooses, turned toward a business owner.</p>
+<p>The factory is where our existing tool lives. <a href="https://github.com/popmechanic/ultrapowers">ultrapowers</a> takes a plan, hands its pieces to a pool of AI builders working at the same time on disposable machines, and accepts each piece only when the plan's own probes pass. The person stays close to planning and far from implementation. The factory keeps working that way. The gate grew from the same instinct, a computed fact and a human who chooses, but a room has something a new project lacks: a version its owner already trusts. So in a room the probes give way to the signed difference.</p>
 
 <h2>Ten rules</h2>
 
@@ -461,7 +664,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p>Step four is our favourite. The rebuild does not replace the system a business runs today. It runs for office against it. The new room is fed the old system's real records until it reproduces every historical invoice, and then the owner elects it. No migration day exists, and the old system stays available as the way back.</p>
 
-<p>Some results would tell us the whole idea is wrong. If owners find elections tiresome, if the slope absorbs well under half of what they ask for, if one injected instruction ever causes an unapproved outside act, or if the owner simply stops using it, we will have learned something more important than the design.</p>
+<p>Some results would tell us the whole idea is wrong. If owners find elections tiresome, if the slope absorbs well under half of what they ask for, if one injected instruction ever causes an unapproved outside act, if an owner signs a sentence that turns out to be wrong, or if the owner simply stops using it, we will have learned something more important than the design.</p>
 
 <h2>Standing on other people's work</h2>
 
@@ -469,14 +672,16 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p><a href="https://github.com/cloudflare/cloudflare-os">Cloudflare OS</a> showed us the layout of one supervisor with a sandboxed child per app, and a careful life cycle for outside acts. We studied it closely and decided to borrow its patterns and none of its code. It is built for large companies sharing many apps, and we want something one person can read. <a href="https://github.com/earendil-works/pi/tree/main/packages/durable">Pi Durable</a> showed what an agent looks like when it saves its work before showing it.</p>
 
-<p>What we believe we are adding is the gate: candidates on cloned data, the shadow run, and elections in place of deployments.</p>
+<p>The order in which we spend effort on checking, impossible first and a person's question last, is adapted from a talk by Lauren Tan. Comparing two versions of a program by what they do goes back to research from 1994.</p>
+
+<p>What we believe we are adding is the gate: candidates on cloned data, elections in place of deployments, and a way of judging a change by the sentence that describes its difference from today.</p>
 
 <h2>An invitation</h2>
 
 <p>This is the beginning. The sketch behind this post ends with the words "argue with it," and we mean that. If you run a small business on software you are afraid to touch, or you are the developer who built it and worries about leaving, we would like to hear what this gets wrong.</p>
 
 <footer>
-  Written at the end of one long research sitting, December 2026. Figures are drawn by hand and describe a design, not a measurement.
+  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day. Figures are drawn by hand and describe a design, not a measurement.
 </footer>
 
 </main>
