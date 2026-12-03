@@ -372,6 +372,11 @@ Step 5 is the one nobody has published and the one the whole design leans on.
 7. Whether a room's storage can be forked off Cloudflare's network. The earlier trail read a facet clone call
    inside Cloudflare OS; today's reading found nothing published on forking. This belongs to #1621.
 8. The sections marked *not adjudicated*.
+9. The name. **Showtime** is the working name for the pattern as a whole (operator's pick, 2026-12-03), from
+   the theater: a stage manager calls every cue in order from the prompt book, and show time is the position
+   in that line of cues, not the wall clock. It is a well-known television brand, so it is checked by someone
+   qualified before anything is published under it. A theater vocabulary for the other named things is in the
+   appendix, as a draft.
 
 ---
 
@@ -411,6 +416,107 @@ Not known:
 - How fast replay, the invented futures and the miniature business run on any machine.
 - Whether anyone has shipped these combinations. The searches were not systematic.
 - Everything in the earlier sketch's own list of unknowns, which this design inherits.
+
+---
+
+## Appendix. A theater vocabulary (draft)
+
+**A draft and a thought experiment. It may be too clever by far.** Nothing is renamed: the sketches, the
+issues and the rest of this note keep their words, and this table only translates. The operator chose the
+reading in which agents are the actors.
+
+> Actors audition, the director casts, and the stage manager calls the show.
+
+The actors' work happens in the rehearsal room. What they devise is shown to the director as an audition. Once
+cast, it is written into the prompt book, and from then on the stage manager runs it from the book.
+
+One caution wherever this is used: engineers say "actor" for a unit that handles one message at a time. Here
+that is the stage manager, not an agent.
+
+**People**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Owner | Director | Decides what the show is and does not operate it |
+| Second seat | Company member | Their own pass and their own duties |
+| Operator | Technical director | Builds and maintains the stage itself |
+| Agents | Actors | The operator's pick |
+| Standing author | The lead | The resident actor who holds the show together |
+| Builders | The ensemble | Actors working in numbers |
+
+**The place**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Room | Theater | The building the director holds |
+| Production, the running version | The show | What is on tonight |
+| Kernel | The stage | Fixed, load-bearing, never up for casting |
+| Factory | The workshop | Where actors develop new work away from the house |
+| Seat | Pass | Which doors you may open |
+| The wall | The stage itself | Changing it is the technical director's job |
+
+**Running the show**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Sequencer, supervisor | Stage manager | One voice calls the show |
+| Ledger | Prompt book | Every cue, numbered, in order |
+| Event | Cue | "Cue 42, go" |
+| Position in the ledger | Show time | The count of cues, not the wall clock |
+| Knob | Level | A setting, with the date it was set |
+| Knob store | The board | Where levels are set |
+| Money spine | Box office | Where the money is counted, strictly |
+| Always-true sentences | House rules | They hold whatever is playing |
+| Appliance | Set piece | Built, brought on, and removed whole |
+| Registry | The plot | The list of what is on stage |
+| View | Scene | What the house sees, arranged from stock |
+| Catalog and its pieces | Stock and props | Ready-made, reused |
+| Every agent switched off | Cue-to-cue | The stage manager works through the cues with no actors performing |
+
+**The outside world**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| The outside | The house | Once said to the house, it cannot be unsaid |
+| Outside act | A line | Something delivered to the house |
+| Broker | Stage door | Everything in or out passes it |
+| Gatekeeper | Doorkeeper | One per outside service |
+| A public way in | Front of house | The audience never comes backstage |
+| Held emission | A hold | "Hold, please" is the call that stops a show for safety |
+| Propose | Standby | The warning before a cue |
+| Simulate | Mark it | Going through the motions without performing |
+| Approve and apply | Go | The call |
+| Compensate | Cover | Recovering from a line that went wrong |
+| Unknown outcome | Unknown outcome | No theater word was found that does not also mean "failed" |
+
+**Changing the show**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| The gate | Casting | The whole process of choosing |
+| Claim, the owner's note | A note | Directors give notes; this already is one |
+| Candidate | An audition | One attempt |
+| The copy a candidate runs on | Rehearsal room | The full show with no house |
+| Replay of history | Run-through | The whole show from the book |
+| The miniature business | Model box | The scale model designers use |
+| Invented futures | Improv | Variations on real material |
+| Control run | Clean run | Nothing changed, so nothing should differ |
+| Sealed exam | Closed audition | The auditioner does not see the panel's notes |
+| Planted mistakes | Flubs | Deliberate ones, to see who notices |
+| Signed difference | New pages | Script changes are issued as pages, and the director approves them |
+| Deciding case | Line reading | Two actors read one line differently and the director picks |
+| Tournament | Callbacks | The finalists, compared |
+| Receipt | Casting sheet | What the director reads before choosing |
+| Elect | Cast | The choice |
+| An election takes effect | Opens | It is now in front of the house |
+| The previous version, kept ready | Last night's book | A script, not a performer |
+| Un-elect | Go back to last night's book | |
+| Uninstall | Strike | The word for taking a set piece away |
+| Migration | Restaging | The shape of the show changes |
+| Kernel release | Refit | Work on the stage, proposed by the technical director |
+| Time slider | Revival | The show as it stood on an earlier night |
+
+Left alone: the Flock, which is the workshop's own tool and has a name.
 
 ---
 
