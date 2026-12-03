@@ -1,0 +1,417 @@
+# Verification by difference — how a room judges a change
+
+**Status: a sketch, unsigned. Read for disagreement.** Written 2026-12-03 by the operator and Claude, in one
+sitting, as the verification facet of `2026-12-02-the-room-and-the-gate.md`. Where the two differ on how a
+change is judged (that sketch's §4d, §5c and §5d), this one is the later thinking. The operator set the
+direction: as much machine verification as the fixed stack allows, and as little judgment as possible. The
+three inventions in §5 are Claude's proposal and are not yet confirmed. Sections marked *not adjudicated* were
+never put to the operator as a question.
+
+Nothing here is built or tested. Every outside fact was read once, on 2026-12-03, by a reader agent that
+fetched pages and returned summaries; none was checked at its source by us. §16 lists them. The map is
+#1620; the steps of §14 are filed as #1627 to #1630, with notes on #1621, #1624 and #1625.
+
+---
+
+## 1. The whole idea in five sentences
+
+A room already contains one thing its owner trusts: the version running today. So a change is never checked
+against a written specification. The machine runs today's version and the candidate side by side, finds
+every place they differ, and fits the shortest sentence that explains all of those differences with nothing
+left over. The owner signs that sentence, and answers a concrete case wherever candidates disagree about what
+was meant. After the election the old version keeps running in silence, and an outside act that differs in a
+way the signed sentence did not predict is held for a person before it leaves.
+
+Production is the specification. The owner signs differences.
+
+---
+
+## 2. Why today's verification is not carried over
+
+The operator's finding, in their words: most of our verification is some form of judgment, so it is slow and
+gathers slop, and it is not worth iterating on. Two readings say why.
+
+- **A probe checks one fact that the author of the change thought to check.** Our probes, a unit test and a
+  scripted end-to-end test all share this. The operator has found unit tests unproductive in general.
+- **Agents write weak checks for their own work.** On one benchmark, agent-written suites were 88% valid and
+  caught under 60% of deliberately planted mistakes (read: TestSuiteBench, 165 applications, October 2026).
+- **The specification is the weak point, and only the asker can judge it.** Half of one benchmark's
+  expert-written specifications were arguably wrong, and two formalisations of the same text agreed 14–59% of
+  the time (read: two 2026 papers, §16).
+
+So the new design removes the author's choice of what to check, and removes the written specification.
+
+---
+
+## 3. Four laws
+
+1. **Production is the specification.** A change is described and judged as a difference from the version the
+   owner already trusts.
+2. **Models propose, and nothing a model says is evidence.** A model may produce a candidate, a situation to
+   try, a sentence describing a difference, or a case that separates two candidates. Each is checked by
+   running it. No model's opinion passes or fails a change.
+3. **Checks belong to the stack, not to the change.** Because every room is the same stack, the rules that
+   must always hold are written once and inherited by every change in every room.
+4. **Builders sit a sealed exam.** A builder cannot see or touch the checks, so many attempts cannot learn to
+   pass them wrongly. The exam holds only rules the builder was told and cases the owner has ruled on, never a
+   requirement nobody stated (read: an audit of one benchmark found hidden tests doing exactly that).
+
+Law 2 is the rule-10 sentence of the earlier sketch ("a judgment is a question") taken one step further: in
+the gate, a judgment may route or suggest, and it never decides.
+
+---
+
+## 4. The order of preference
+
+Adapted from a talk by Lauren Tan (read from a transcript, 2026-12-03). Spend effort at the top first.
+
+| Layer | What it means in a room | Who does it, how often |
+|---|---|---|
+| Impossible by construction | An extension holds only the powers it was handed. A view is data from a fixed catalog. A rule is a dated value behind a validator. | The operator, once per stack release |
+| Always true, enforced on every write | A short list of sentences such as "the books balance" and "an issued invoice never changes", checked inside the write and refused on a breach | The operator writes the stack's list once. An owner may add their own. |
+| Machine exploration | Old and new compared over real history, invented futures and every short sequence in a miniature business (§6) | The gate, on every candidate |
+| Measured checks | Mistakes are planted to count how many the layers above catch | The gate, on every candidate |
+| One question for a person | "Is this difference what you meant?" | The owner, once per change |
+
+The second layer is the only one whose guarantee does not depend on anyone having foreseen the bug, and it
+holds with every agent switched off.
+
+---
+
+## 5. Three inventions
+
+### 5a. The signed difference
+
+**What happens.** Today's version and the candidate are fed the same situations (§6). Every observable result
+that differs is collected: ledger entries, proposed outside acts, and what each seat can see. A model guesses
+the shortest rule that describes those differences. The machine then runs the rule against every case and
+accepts it only if it predicts every difference exactly and predicts none that did not occur.
+
+**What the owner reads.** One sentence, with the documents that changed beside it: "Jobs outside the home
+county, dated on or after 3 December, total 3% more. Nothing else changes."
+
+**Two consequences.**
+
+- Nobody writes a specification. It is recovered from behaviour and checked for fit.
+- Slop becomes measurable. A change whose effect cannot be described by a short rule is doing things nobody
+  asked for, and it is refused. The length allowed is a threshold, so it lives in a policy cell with its
+  rollback.
+
+**Two places where "nothing else changes" is stronger than a search.**
+
+- **The fence.** A candidate that holds no power over invoices cannot alter one. For everything outside its
+  granted powers, "unchanged" is established by construction, for all inputs.
+- **The money tables.** Where money rules are restricted tables and simple arithmetic, a solver can compare
+  two versions for all inputs at once and list the regions where they differ. No one writes a proof. This is
+  shipped practice for access and network rules and was not found for billing or tax tables (§16).
+
+**What it cannot do.** A change that adds something wholly new has little to differ from, so its sentence is
+longer and the deciding case (§5b) carries more of the weight. Text a model drafts and the look of a screen
+are outside it (§8).
+
+**Prior art.** Side-by-side replay with grouped differences is established, and three 2026 products aim it at
+AI-written changes. Describing when and how two versions differ, symbolically and for all inputs, is a
+research line going back to 1994. Fitting the simplest rule to a set of differences exists for database
+snapshots. *Not found:* fitting a rule to the observed differences between two program versions with nothing
+left over; refusing a change for lacking a short description; a non-programmer's approval of a machine-fitted
+sentence as the gate. Prior work runs from a human-written description to a check of differences, and one
+2026 system that has a model judge each difference against such a description reports 55% precision. This
+runs the other way.
+
+### 5b. The deciding case
+
+**What happens.** Agents write many candidates, deliberately from different readings of the ask. The machine
+groups them by what they do. Code is not compared and does not matter: the unit that is elected is a
+behaviour. Where two groups disagree, the machine searches for the smallest real situation that separates
+them and puts it to the owner.
+
+> A job is part-paid, then voided. Version A refunds the surcharge. Version B keeps it. Which is right?
+
+Each answer removes a whole group and is kept as a permanent rule of the room. The owner is asked only where
+the ask was ambiguous, and always about a concrete case from their own business.
+
+**What it cannot do.** If every candidate shares one misreading, no case appears. A July 2026 paper names this
+"semantic collapse": samples often agree on one wrong reading. So forcing different readings is essential, and
+it is the least studied part. Silence from this judge is never taken as proof the ask was clear.
+
+**How the question is put is open.** One April 2026 study found that a worded choice between outcomes beat
+labelling a raw case (88.5% against 64.1%, 18 students). The question may need both: the case, and each
+version's outcome in words.
+
+**Prior art.** Grouping candidate programs by behaviour (2022), and finding an input that separates two
+candidates and asking an oracle (2010), are established. One 2024 system does nearly this mechanism with a
+model in the owner's seat. Showing a user where generated programs differ was proposed, and not built, in a
+December 2024 paper. Checks hidden from the builder are in production at one company found, and hiding them
+is measured to stop gaming at some cost to honest performance. *Not found:* candidates written on purpose
+from different readings; the smallest separating case shown in business terms to someone who is not a
+programmer; hidden checks made of an owner's accumulated rulings; any shipped product in which the user
+chooses by behavioural difference.
+
+### 5c. The held emission
+
+**What happens.** After an election the previous version keeps running, silently, on every live event. Its
+results are compared with the new version's. A difference the signed sentence predicts is expected. Any other
+difference holds the outside act at the Broker and asks a person, before anything irreversible happens.
+
+**Why it matters.** No amount of checking before an election covers a situation that has never occurred. With
+this, such a situation becomes a question to the owner the first time it occurs. Internal state can always be
+replayed, so correctness has to be settled only where an effect leaves the room.
+
+**What it cannot do.** It protects outside acts, not what a person reads on a screen. It costs running each
+event twice. How long the old version is kept is open (§15).
+
+**Prior art.** Holding effects at one boundary is forty years old, but the reason has been durability, not
+correctness. Running old beside new on live traffic is common, and in every case found the old version still
+sends and a mismatch is only logged. Research systems from 2012–2019 keep both versions live with written
+rules for expected divergence, and see the difference after the effect. One 2006 research system releases an
+output only after several copies agree, but the copies are the same version. The nearest everyday practice is
+a bank holding a cheque that fails to match the issuer's approved list until the customer rules on it. *Not
+found:* an approved difference rule enforced on each live event at the point of sending, with a hold for a
+person.
+
+### 5d. What is and is not claimed as new
+
+Every ingredient has an ancestor. Three searches found the three combinations nowhere. The searches were web
+reading on one day, not a systematic review; patents were barely searched. "Not found" is the honest wording.
+
+On whether a person who does not program can do the signing and deciding, the evidence is thin and mixed. A
+2015 study (29 people, some with no programming experience) found people could choose between two concrete
+outcomes on their own data, and a 2021 study (107 participants) found computed behaviour differences helped
+end users pick the program they wanted. A 2025 study reports business users could not reliably verify
+AI-generated analyses from natural-language explanations alone. So the documents beside the sentence may carry
+more of the judgment than the sentence does. No study was found of an owner ruling on changes to their own
+business system.
+
+---
+
+## 6. Where the situations come from
+
+Nobody writes a test case. Situations come from three sources, and the same always-true sentences are checked
+after every step of each.
+
+| Source | What it is | What kind of claim it supports |
+|---|---|---|
+| Real history | Every recorded event the business has had | Complete over everything that has happened |
+| Invented futures | Real history resampled and altered in known ways: dates moved across a year end, an invoice split in two, a message delivered twice, amounts scaled | Broad, with a stated count. Each alteration has a known right relation to the original, so no expected answer is written. |
+| The miniature business | Two customers, two jobs, a few amounts, dates either side of a cutoff: every possible sequence of actions up to a stated length | Exhaustive within its bounds |
+
+Three requirements follow, and they land on the kernel before the gate.
+
+- **The ledger records what came in, not only what resulted.** The time each event was handled, any random
+  numbers drawn, every answer an outside service gave, and the order. Without this, replay is not exact.
+- **Every run has a control.** A do-nothing candidate is compared too. If it shows any difference, the replay
+  is not exact and the report is void.
+- **A seat is a fixed list of actions.** The machine presses those actions directly, with no browser.
+
+---
+
+## 7. What the owner reads
+
+The receipt is assembled from typed fields by code. No model writes it. The numbers below are an illustration.
+
+```
+You asked:  add 3% to jobs outside the home county.
+
+What this change does, exactly:
+  Jobs outside the home county, dated on or after 3 Dec, total 3% more.
+  Nothing else changes.
+
+How that was established:
+  4,212 past documents     4,209 identical, 3 differ, all 3 fit the sentence   [see them]
+  50,000 invented futures  every difference fits the sentence
+  Miniature business       every sequence of up to 6 actions: all rules held
+  New powers               none
+  Planted mistakes         197 of 200 caught                                   [see the 3]
+
+One thing only you can answer:
+  A job is part-paid, then voided. Refund the surcharge, or keep it?
+
+Can be undone until 17 Dec. Undoing would lose: nothing.
+```
+
+"New powers" is a line the earlier sketch lacked: any new permission, schedule or kind of outside act a change
+asks for is listed before the pick.
+
+---
+
+## 8. Screens, and what is judged by eye
+
+- **A view is data.** Most screen checking needs no browser: the view is checked against the catalog.
+- **A piece reports itself.** The gate depends on one contract: *a piece reports its label, value and
+  available actions, and accepts an action by name.* Then "the screen shows what the data says" is a
+  comparison of two lists, with no screenshot and no model looking at pixels.
+- **The first thing proposed to satisfy that contract is Vercel's UI SDK** (read: beta since 2026-11-12). An
+  `experiment`, confirmed by the operator in this sitting, on two conditions. Our contract sits in front of
+  it, so it can be replaced. And it stays only if, on five or more real screens, what its snapshot says
+  agrees with a real browser's own accessibility reading. Its rollback is the contract with another
+  implementation behind it. It is dropped if that comparison disagrees, if a release breaks our pieces twice,
+  or if it does not run where a room runs.
+- **The look is a person's.** A piece's own report says nothing about what is painted. Anything judged by eye
+  is shown from a real browser. Drafted text is shown beside what was actually sent on the same occasions;
+  amounts inside it come from typed fields and are compared exactly.
+- **Kitesurf is set aside** (read: Cloudflare's post of 2026-08-06). It is not the browser an owner uses, and
+  it runs only on Cloudflare's network, so at most it is a factory tool for wide, cheap sweeps. Three unknowns
+  could rule it out: whether it opens a page that is not public, whether it carries a live connection, and its
+  price after beta.
+
+---
+
+## 9. The slope, revisited (*not adjudicated*)
+
+Claude's positions where they differ from the earlier sketch.
+
+- **Lane is computed, not chosen.** The router picks what to try. Which row a finished candidate belongs to is
+  read from what it actually touched. A "knob change" that contains anything but one knob row is not one.
+- **A knob gets its difference sentence too.** The earlier sketch has knobs skip every slow judge. If replay
+  over history takes seconds, the owner should see "last month under this value: 6 invoices differ, +$212"
+  before confirming. Whether it does take seconds is unmeasured.
+- **Undo is proved by replay, not by a hand-written backward step.** An agent-written inverse is exactly the
+  code we cannot fully check. Un-electing means returning to the earlier version and replaying the events
+  since. Events the old version cannot accept are listed, and that list is the honest cost of undoing.
+- **Uninstall is checked after use.** Install, use, remove, then compare. The ledger keeps its rows by design;
+  pending acts and schedules must be zero; anything that now depends on the appliance is listed.
+- **Comparison is of contents, not bytes.** Whether two SQLite files can be byte-identical after such a round
+  trip is unknown.
+
+---
+
+## 10. Outside acts (*not adjudicated*)
+
+- **In the gate, an outside act is its proposal.** Proposals are typed fields, so they are compared exactly
+  like any other result. A candidate's copy holds no credential at all; withholding is not a switch.
+- **A gatekeeper is verified in the factory**, against the vendor's own test environment and against recorded
+  traffic with its date. A situation in which a candidate asks a service something production never asked is
+  reported as "could not be judged", never answered from the live service.
+- **The unknown outcome is tested by injected faults** in the stand-in service: a timeout after sending, a
+  duplicate, a dropped connection. The fact to compute is that nothing is retried.
+- **It cannot be shown** that the real service will behave tomorrow as it was recorded.
+
+---
+
+## 11. Operator releases across rooms (*not adjudicated*; deferred until a second room exists)
+
+- A release is judged in each room by the same machinery, and its signed difference should read "nothing
+  changes". A room where it reads otherwise is where the operator looks.
+- **Replay is a census, not a sample.** "0 of 1,204 invoices differ" is exact about the past and is not a
+  probability about the future. The honest measure of reach is which kinds of event and which rule settings
+  the history exercised, so a report states those beside its counts.
+- Rooms are not interchangeable. Twenty-nine clean rooms do not make the thirtieth safe.
+- The operator sees counts and kinds. Seeing content needs a stated reason and an expiry, as before.
+- The incumbent gate judges a new one. A gate never grades itself.
+
+---
+
+## 12. The verifier itself, and agents off
+
+- **Every judge is code.** With every agent switched off, replay, the always-true sentences, the comparison,
+  the held emission, election and un-election all still work. Only authoring stops.
+- **The control run** (§6) is the verifier's check on itself at every election.
+- **Known-bad candidates.** A fixed set of deliberately wrong changes, such as a wrong surcharge, a step that
+  loses a column, an appliance that leaves a row behind, an act that tries to escape, which the gate must
+  refuse. It is run on every gate release.
+- **Planted mistakes** measure the gate on the candidate in hand, and the score is computed outside any agent.
+- **Readings.** Elections later undone, and held emissions, are counted with their `n`. They are the gate's
+  miss rate in the only terms that matter.
+
+---
+
+## 13. From ultrapowers: what survives, changes and goes
+
+| | |
+|---|---|
+| **Survives unchanged** | A fact is a computation. A reading carries its size. A claim is confirmed in one touch, with *Please explain*. Three outcomes, never two: pass, a finding, could not run. A candidate judged on a base that has since moved is judged again. A good copy and broken copies to score the checker. No comments; a correction becomes a check or a change to the stack. |
+| **Changes** | A probe is no longer a shell command the author writes; a room has no shell and the author no longer chooses the checks. The refusal of a check that already passes before the change becomes the control run. The walk of a built app stays a report and never a gate, and narrows to the look. The proof-gate reader's question, "could this leg fail?", is answered by planted mistakes. |
+| **Goes, inside a room** | Per-change probes as the proof. A model reading a diff against a clause. The plan's Files, edges and widths. The shared-text merge. All of these stay in the factory, where the Flock is unchanged. |
+
+---
+
+## 14. The order of proof
+
+Each step names the result that would stop it.
+
+1. **Exact replay with a control**, on the smallest room (#1625's stop condition, sharpened; the kernel's
+   part is noted on #1624). *Stops if* a do-nothing candidate cannot be made to show zero differences.
+2. **Fit one sentence** (#1627). A planted surcharge change, real or realistic history. *Stops if* no short
+   rule fits with nothing left over, or if a wrong rule is accepted.
+3. **Force a deciding case** (#1628). One ambiguous ask, candidates from deliberately different readings.
+   *Stops if* the candidates collapse into one behaviour on asks a person finds plainly ambiguous.
+4. **Hold one emission** (#1629). On the stand-in service, an unpredicted difference after election. *Stops
+   if* the act can leave before the comparison.
+5. **A person reads it** (#1630). Five real changes put to someone who does not program, some planted wrong.
+   *Stops if* they cannot tell a right sentence from a subtly wrong one.
+6. **The piece contract**, with the UI SDK behind it, against a real browser on five screens. No issue yet; it
+   waits until screens come up.
+
+Step 5 is the one nobody has published and the one the whole design leans on.
+
+---
+
+## 15. What would tell us this is wrong, and what is left open
+
+**Wrong if:**
+
+- Differences do not compress. Most real changes need a sentence too long to read.
+- Candidates collapse. Forced readings still agree, so the deciding case rarely appears.
+- An owner signs a wrong sentence. One election later undone because the sentence was accepted unread
+  outranks every other datum here.
+- The sentence is not what people read. If the documents carry the judgment and the sentence is skipped, the
+  fitted rule still serves the machine (§5c) but the receipt must be redesigned around the documents.
+- The owner tires. Three visibly annoyed elections in a row, as in the earlier sketch.
+- Held emissions are frequent enough to be ignored.
+- Replay cannot be made exact on a machine an owner would hold.
+
+**Open:**
+
+1. How long the old version is kept running beside the new one, and who may shorten it.
+2. How short "short" is for a signed sentence, and in what language the fitted rule is written.
+3. How far the solver comparison reaches beyond simple arithmetic.
+4. What a brand-new business, with no history and no "today", is compared against. The earlier sketch's answer
+   for the first engagement is the incumbent app.
+5. Whether the judges count against the kernel's line budget.
+6. How different readings of an ask are forced, and how to know they were different enough.
+7. Whether a room's storage can be forked off Cloudflare's network. The earlier trail read a facet clone call
+   inside Cloudflare OS; today's reading found nothing published on forking. This belongs to #1621.
+8. The sections marked *not adjudicated*.
+
+---
+
+## 16. What was read, and what is not known
+
+Read on 2026-12-03, each once, by reader agents returning summaries. Figures are as those summaries gave them.
+
+- **A survey of the frontier.** TestSuiteBench (arXiv 2610.13065); a critic pass killing about 78% of
+  surviving planted mistakes, with no benefit shown from a second vendor (arXiv 2607.23002); single-agent
+  review matching multi-agent; N-version failures being shared; machine-checked proof rates of 27–82% by
+  language against specifications of which half were arguably wrong (arXiv 2605.23772); Durable Objects'
+  rollback of a write that throws and 30-day point-in-time recovery; Catala's adoption by a national benefits
+  agency in June 2026.
+- **A talk by Lauren Tan,** from a transcript supplied by the operator: the order of preference in §4, the
+  rule that a correction becomes a check or an API change, a feature map with a reusable driver.
+- **Prior art for §5a.** Diffy, GitHub Scientist, Echoproof, ProdCast; Jackson and Ladd's semantic diff (1994)
+  and differential symbolic execution (2008); Batfish's "this region changes, nothing else does" for network
+  rules; Zelkova and Cedar; Affidavit (EDBT 2020) for the simplest rule explaining two data snapshots; Testora
+  (ICSE 2026), which judges differences against a description a person wrote; Zhao et al. (CHI 2021) on end
+  users reading computed behaviour differences.
+- **Prior art for §5b.** Jha et al. 2010; FlashProg (UIST 2015); AlphaCode, CodeT, MBR-Exec; LLMCodeChoice
+  (ISSTA 2024); TiCoder; ARTEMIS (ICSE 2026); Socrates (arXiv 2604.08792); "semantic collapse" (arXiv
+  2607.01953); ImpossibleBench; SpecBench; an audit of one benchmark's hidden tests; StrongDM's held-out
+  scenarios.
+- **Prior art for §5c.** Output commit (1985), Speculator (2005), Remus, Durable Objects' output gates;
+  parallel runs in banking; N-variant systems (2006), Tachyon (2012), Mvedsua (2019); software change
+  contracts (2012–2015); Fowler's event-sourcing gateways (2005); positive pay; agent tool-approval patterns.
+- **On non-programmers verifying.** A 2025 study of business users and AI-generated analyses (arXiv
+  2508.06484, seen in a search excerpt only).
+- **Kitesurf** (Cloudflare's post, 2026-08-06) and **the UI SDK** (ui-sdk.dev, several pages unread).
+
+Measured by us, earlier: a facet fork and seed in 16 ms (2026-09-16, laptop, celld 0.5.0, n=20).
+
+Not known:
+
+- Whether a non-programmer can tell a right difference sentence from a subtly wrong one (#1630).
+- How fast replay, the invented futures and the miniature business run on any machine.
+- Whether anyone has shipped these combinations. The searches were not systematic.
+- Everything in the earlier sketch's own list of unknowns, which this design inherits.
+
+---
+
+*End of sketch. Argue with it.*
