@@ -85,6 +85,8 @@ the engine's exit code is the merge decision.
 - `tests/` — pytest; `tests/test_fleet_suite.py` bridges every `fleet/tests/test_*.mjs`.
 - `lint/` — `comments.py` and `comments-baseline.json`, the comment ratchet `tests/test_comment_ratchet.py` runs.
 - `docs/adr/` — architecture decision records: the non-obvious decisions comments used to carry.
+- `docs/sketches/` — tracked design sketches and their research trails, `YYYY-MM-DD-<topic>`. Public, so
+  they name no client and no person; a private original stays under `docs/superpowers/specs/`.
 
 ## Doctrine
 
