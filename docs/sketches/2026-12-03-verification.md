@@ -409,6 +409,7 @@ The four research files are kept as written in `2026-12-03-verification-research
   2508.06484, seen in a search excerpt only).
 - **Kitesurf** (Cloudflare's post, 2026-08-06) and **the UI SDK** (ui-sdk.dev, several pages unread).
 - **TanStack Oracles,** one post, from a reader agent's summary; its lessons are in §18.
+- **Effect,** the repository and four outside articles, from a reader agent's report; the reading is in §19.
 
 Measured by us, earlier: a facet fork and seed in 16 ms (2026-09-16, laptop, celld 0.5.0, n=20).
 
@@ -554,6 +555,65 @@ remove.
 The post reports bugs found in every one of more than 100 repositories and gives no counts, no rate of false
 alarms and no cost. It says nothing about hiding checks from the agent that writes the code. Its only
 measured figure is the 26 of 378.
+
+---
+
+## 19. A reading of Effect (*not adjudicated*)
+
+Added later on 2026-12-03. The question: would the Effect TypeScript library
+(https://github.com/Effect-TS/effect) give a room better end-to-end verification, or other benefits worth the
+cost of something new? Read once, by a reader agent that fetched page summaries: the repository, its
+migration guide and agent guide, several source files, and four outside articles. Figures are as that report
+gave them. Claude's position: leave it out of the room and take three of its ideas. It was not put to the
+operator as a question.
+
+### 19a. What was read
+
+- Version 4.2.0, MIT, no runtime dependencies. Version 4.0 shipped on 2026-09-30 and renamed much of version 3.
+- A virtual clock for tests and a seeded random source exist.
+- The workflow, event log, SQL (including a Durable Object SQLite driver) and cluster modules are marked
+  unstable and may break in a minor release.
+- No official example inside a Durable Object, no cold-start figure on workerd, and no sign that Cloudflare
+  uses it. The size figures found are the vendor's own.
+- Nothing was found, in its documents, talks or posts, on deterministic simulation or on record and replay.
+
+### 19b. Why it does not help the gate
+
+- **Time and randomness are not forced through its services.** A direct call to the platform's clock or
+  random source still works. In version 4 those two services no longer appear in a function's type, so the
+  type does not show whether code uses them.
+- **Its list of required services is not a list of powers.** It names declared services only, and any
+  ordinary global bypasses it. The fence in §5a is stronger: a sandbox with no network and only the bindings
+  it was handed holds for any code.
+- **Its durable replay is another kind.** The workflow module stores the results of completed steps and
+  returns them on resume. It keeps no ledger of what came in and compares no two versions.
+- **Its event log is not strictly append-only.** Compaction can replace entries.
+
+### 19c. What it would cost
+
+- **The kernel rule.** One person must be able to read the whole kernel. One reviewer describes adopting
+  Effect as closer to adopting a new language.
+- **Churn.** The modules a room would want are the unstable ones, two months after a major version.
+- **Agents drift.** One team reports agents falling back to ordinary error handling and swallowed errors,
+  held in line by custom lint rules. No measured study of agents writing Effect application code was found.
+- **Two schedulers.** Effect brings its own, and §17a wants one order of events, owned by the room's
+  sequencer.
+
+### 19d. Three ideas to take
+
+1. **Time and randomness as powers handed in.** An appliance receives a clock and a random source from the
+   kernel and has no other, enforced by the sandbox and not by a library's convention. Whether a Dynamic
+   Worker can be denied the platform's own clock and random source is not known, and belongs to #1621.
+2. **One schema per event and per proposal, used for everything.** Validation, generated test data and
+   equality all derived from a single definition. The invented futures of §6 and the typed proposals of §10
+   need this. Which library provides it is not decided.
+3. **An undo registered at the moment of acquiring.** Each step is paired with what reverts it, run in
+   reverse on failure. That is the shape the Broker's declared undo should have.
+
+### 19e. Where it could fit
+
+The factory, where the rule about self-hosted building blocks and the kernel's readability do not apply. Not
+proposed now.
 
 ---
 
