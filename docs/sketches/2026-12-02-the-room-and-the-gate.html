@@ -187,7 +187,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 <p>The kernel contains seven things and nothing else:</p>
 
 <dl class="parts">
-  <dt>ledger</dt><dd>An append-only record of everything that happened and who did it. No change can rewrite a row.</dd>
+  <dt>ledger</dt><dd>An append-only, numbered record of everything that happened and who did it. No change can rewrite a row. It records what came in as well as what resulted: the time, every answer an outside service gave, and the order.</dd>
   <dt>knob store</dt><dd>Every business rule, stored as a value, the date it takes effect, and who set it.</dd>
   <dt>money spine</dt><dd>Numbering, totals and approvals. Plain code that must reproduce every past invoice exactly before it may change.</dd>
   <dt>Broker</dt><dd>The only part allowed to talk to outside services. It holds every credential.</dd>
@@ -195,6 +195,8 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
   <dt>election table</dt><dd>Which candidate is production, which came before, and how to undo each one.</dd>
   <dt>seats</dt><dd>One identity per person, each with its own rights. A bookkeeper has her own seat, never a borrowed view of the owner's.</dd>
 </dl>
+
+<p>A room is made of many small objects, but it has exactly one order of events. Every write to a business fact passes through one sequencer, gets the next number, and is written to the ledger before anything acts on it. Appliances react to the ledger in that order and never write to each other directly. The room also never waits on the outside world. Anything slow is two events: the request recorded going out, and the answer arriving later with a number of its own. Both rules exist for the same reason. If the order of events is exact, the room's whole history can be replayed exactly, and the gate depends on that.</p>
 
 <p>We hold the kernel to a rule we care about a great deal: one person must be able to read all of it. Our first budget is two thousand lines. That is a target we chose, and we will report against it on every change.</p>
 
@@ -304,13 +306,15 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p>Every kind of act also declares what would undo it. A refund undoes a charge. Nothing undoes an email, and the room says so before the owner approves.</p>
 
+<p>The Broker guards what goes out. Things coming in from strangers need a door of their own. A public website or a customer's payment page reaches a separate, stateless edge that can do one thing: place a typed request into the room. Public traffic never touches the kernel directly.</p>
+
 <p>The agents that help run the room never hold a credential. An agent that reads a poisoned email can at most propose something, and that proposal still meets the approval step.</p>
 
 <h2>The gate</h2>
 
 <p>This is the part we are proudest of, and the part nobody else seems to have built.</p>
 
-<p>When a change is larger than a rule or a view, the gate makes a candidate: the changed code, plus a clone of the room's real data, with the Broker switched to withhold. A candidate can read everything and say nothing.</p>
+<p>When a change is larger than a rule or a view, the gate makes a candidate: the changed code, plus a clone of the room's real data. The copy holds no credentials at all, so keeping it quiet is not a switch someone could leave in the wrong position. A candidate can read everything and say nothing.</p>
 
 <figure>
   <div class="plate">
@@ -385,7 +389,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
   <li><span><strong>Builders sit a sealed exam.</strong> The agent writing a change cannot see or touch the checks, so many attempts cannot learn to pass them wrongly. The exam holds only rules the builder was told and cases the owner has ruled on.</span></li>
 </ol>
 
-<p>We also spend our effort in a fixed order. Make a mistake impossible before trying to catch it: an appliance that was never handed the invoices cannot alter one, for any input, and no test is needed to know that. Next comes a short list of sentences that must always be true, such as "the books balance" and "an issued invoice never changes." They are checked inside every write, and a write that would break one is refused. This layer does not depend on anyone having foreseen the bug, and it holds with every agent switched off. Only after those two does the gate go looking for differences.</p>
+<p>We also spend our effort in a fixed order. Make a mistake impossible before trying to catch it: an appliance that was never handed the invoices cannot alter one, for any input, and no test is needed to know that. Next comes a short list of sentences that must always be true, such as "the books balance" and "an issued invoice never changes." They are checked inside every write, and a write that would break one is refused. Real books arrive with loose ends, so each sentence carries a list of known exceptions, and that list may only shrink. This layer does not depend on anyone having foreseen the bug, and it holds with every agent switched off. Only after those two does the gate go looking for differences.</p>
 
 <h3>The signed difference</h3>
 
@@ -532,7 +536,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <h3>What the owner reads</h3>
 
-<p>All of this arrives as one receipt. No model writes it. It is assembled by code from counted facts. The numbers below are invented to show its shape.</p>
+<p>All of this arrives as one receipt. No model writes it. It is assembled by code from counted facts. It also lists any new power the change asks for: a permission, a schedule, a new kind of outside act. The numbers below are invented to show its shape.</p>
 
 <div class="receipt" role="img" aria-label="An example receipt: the request, the one-sentence difference, how it was established, one question for the owner, and what undoing would cost.">You asked:  add 3% to jobs outside the home county.
 
@@ -571,7 +575,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 
 <h2>An agent that lives in the room</h2>
 
-<p>Each room has one standing author: an AI agent whose memory and unfinished work are stored durably, so a crash or an expired sign-in costs it nothing. It sleeps at no cost and wakes for four reasons. The owner left a note, a probe turned red, the developer sent a release, or a schedule the owner enabled came due.</p>
+<p>Each room has one standing author: an AI agent whose memory and unfinished work are stored durably, so a crash or an expired sign-in costs it nothing. It sleeps at no cost and wakes for four reasons. The owner left a note, a check failed or an outside act was held, the developer sent a release, or a schedule the owner enabled came due.</p>
 
 <p>It writes every owner-scale change, which is how a room still reads as one thing after a year of elections. We learned this the hard way. In one of our own comparisons, a single author building a whole app beat three authors sharing every file, and the owner picked the single author's version blind. That was one run of each, so we hold it as a lesson and a thing to keep measuring.</p>
 
@@ -641,7 +645,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
   <li>Nothing reaches production except by election, and the kernel is not on the ballot.</li>
   <li>Agents never hold credentials. Every outside act goes through the Broker and into one ledger.</li>
   <li>One author per change.</li>
-  <li>A judgment is a question, a fact is a computation, and a measurement states how many times it was taken.</li>
+  <li>A judgment is a question, a fact is a computation, and a measurement states how many times it was taken. At the gate a judgment may suggest, and it never passes or fails a change.</li>
 </ol>
 
 <h2>What it is built on</h2>
@@ -657,12 +661,14 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 <div class="steps">
   <div><b>01</b><span>Test the building blocks on a machine we control.<em>Stops if cloning or sandboxed loading only exist on someone else's network.</em></span></div>
   <div><b>02</b><span>Build the smallest room, with the agents switched off.<em>Stops if the kernel cannot stay inside its line budget.</em></span></div>
-  <div><b>03</b><span>Hold the first election on one real request, judged against a month of real history.<em>Stops if replaying money paths cannot be made exact.</em></span></div>
-  <div><b>04</b><span>Run the new room against an existing business system's entire history.<em>Stops if the count of differing invoices does not reach zero.</em></span></div>
+  <div><b>03</b><span>Hold the first election on one real request, judged by its difference from the running version over real history.<em>Stops if replay cannot be made exact, which a do-nothing candidate shows on every run. The five steps listed under “What we have not shown” follow from here.</em></span></div>
+  <div><b>04</b><span>Run the new room against an existing business system's entire history.<em>Stops if the count of differing invoices does not reach zero. It needs a record of what came in, so a recorder goes into the existing system first.</em></span></div>
   <div><b>05</b><span>Let the standing author handle a month of requests.<em>Stops if fewer than about four in ten are absorbed without the operator.</em></span></div>
 </div>
 
 <p>Step four is our favourite. The rebuild does not replace the system a business runs today. It runs for office against it. The new room is fed the old system's real records until it reproduces every historical invoice, and then the owner elects it. No migration day exists, and the old system stays available as the way back.</p>
+
+<p>Looking at one real system taught us two things about this step. A working business is rarely one program. The one we looked at is about twenty small tools, each keeping its own records. So the rebuild sorts them by a single question, whether a tool owns facts nobody else owns, and moves them across one election at a time, starting with orders and money. And those tools keep results, with no record of what came in. A recorder that writes down every action and every outside answer has to go into the old system now, because history that was never recorded cannot be replayed later.</p>
 
 <p>Some results would tell us the whole idea is wrong. If owners find elections tiresome, if the slope absorbs well under half of what they ask for, if one injected instruction ever causes an unapproved outside act, if an owner signs a sentence that turns out to be wrong, or if the owner simply stops using it, we will have learned something more important than the design.</p>
 
@@ -681,7 +687,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 <p>This is the beginning. The sketch behind this post ends with the words "argue with it," and we mean that. If you run a small business on software you are afraid to touch, or you are the developer who built it and worries about leaving, we would like to hear what this gets wrong.</p>
 
 <footer>
-  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day. Figures are drawn by hand and describe a design, not a measurement.
+  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day, and the page was then brought into line with the revised sketch. Figures are drawn by hand and describe a design, not a measurement.
 </footer>
 
 </main>
