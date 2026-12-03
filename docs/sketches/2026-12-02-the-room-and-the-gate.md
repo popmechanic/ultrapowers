@@ -6,6 +6,10 @@ the first engagement's app and ultrapowers. It supersedes the framing of the Aug
 where new evidence arrived, and keeps that sketch's invariants because they held. This copy is public, so
 the engagement and its people are not named.
 
+**Revised 2026-12-03** to agree with `2026-12-03-verification.md`, which is the later thinking on how a
+change is judged. §14 lists every revision. Where that note marks a position as not adjudicated, this sketch
+says so too and keeps its own text.
+
 Nothing here is an implementation plan. No tool is chosen for good. Every fact read during the sitting carries
 its date in §13, and every fact not yet tested is listed there as unverified.
 
@@ -16,8 +20,8 @@ its date in §13, and every fact not yet tested is listed there as unverified.
 A small business owns a **room**: a small piece of software, on the owner's own account, that runs the
 business and can be reshaped by asking. Almost every change the owner asks for is a dated value, a view, or a
 small fenced extension, and none of them can reach the money. No change reaches production by being deployed.
-It is built as a **candidate** in a copy of the room, judged by machines against the business's own history,
-and then **elected** by the owner. The machinery that builds, judges and elects is **the gate**, and the gate
+It is built as a **candidate** in a copy of the room, judged by machines as a difference from the version
+running today, over the business's own history, and then **elected** by the owner. The machinery that builds, judges and elects is **the gate**, and the gate
 is what ultrapowers becomes.
 
 Production is one candidate among many. Shipping is choosing.
@@ -46,7 +50,8 @@ clean it reads.
 9. **One author per change.** Concurrency is for throughput in the factory. A room is read as one thing, and
    one standing author owns how it reads.
 10. **A judgment is a question, a fact is a computation, and a reading carries its size.** These three come
-    unchanged from ultrapowers.
+    unchanged from ultrapowers. In the gate a judgment may route or suggest, and it never passes or fails a
+    change.
 
 ---
 
@@ -90,13 +95,30 @@ One supervisor Durable Object per room. That object is the kernel. Around it:
 
 This is the layout Cloudflare OS uses. We take the layout and none of its code (§9).
 
+**One ledger, not one object.** A room has many objects: an agent's mind, each candidate's copy, anything
+facing the public. What is single is the order of business events. Every write to business facts passes one
+sequencer in the supervisor, gets the next number, and is written to the ledger before anything acts on it.
+Appliances react to the ledger in that order and never write to one another directly. Exact replay, on which
+the gate rests, depends on this.
+
+**The room never waits on the outside.** If handling an event paused for an outside answer, other events
+could be handled in the gap. So every slow thing is two events: a request recorded going out, and the result
+arriving later with its own number.
+
+Whether the platform gives one order across the supervisor and its facets, or the sequencer is ours to build,
+is not known (#1621).
+
 ### 4b. What the kernel contains
 
 Seven things, and nothing else.
 
-1. **The ledger.** Append-only, actor-attributed events. The class of change that rewrites a ledger row is
-   empty. The ledger is the audit trail, the observability surface, and the replay source for every judgment
-   the gate makes.
+1. **The ledger.** Append-only, actor-attributed, numbered events. The class of change that rewrites a ledger
+   row is empty. The ledger is the audit trail, the observability surface, and the replay source for every
+   judgment the gate makes. So it records what came in, not only what resulted: the time each event was
+   handled, any random number drawn, every answer an outside service gave, and the order. A short list of
+   always-true sentences, such as "the books balance", is checked inside each write, and a write that would
+   break one is refused. Each sentence carries a list of standing exceptions that may only shrink, because
+   real books arrive with open mismatches.
 2. **The knob store.** Every business rule is a triple: value, effective-from, set-by. The kernel ships the
    validators and the owner supplies the values. A validator may be narrowed by the operator and is never
    widened silently.
@@ -136,6 +158,10 @@ Three standing protections, all taken from Cloudflare OS:
 Prompt injection is treated as the existential threat. The structural defence is that an agent reading
 attacker-controlled text can at most propose, and a proposal faces the two gates above.
 
+**Requests coming in.** A website or a customer's payment page means strangers. They reach a separate,
+stateless edge that can only place a typed request into the room. Public traffic never reaches the supervisor
+directly.
+
 ### 4d. The slope
 
 How an ask is routed. Each row is a larger step with a larger blast radius, and the owner climbs by asking for
@@ -151,13 +177,19 @@ more, never by learning more.
 
 Knobs and views skip the gate's slow judges entirely. If they did not, the slope would be a queue.
 
+The verification note proposes three changes to this table, none adjudicated. The row a finished candidate
+belongs to is read from what it actually touched, so a wrong routing cannot let a larger change through the
+cheap lane. A knob change shows its difference over history before the owner confirms, if replay takes
+seconds. And a view's worst case is more than a bad layout unless its pieces cannot misreport the data, which
+is why pieces are built once by the operator and report their own state.
+
 The first owner's own instinct, one small Flask app per concept, is honoured by the appliance row. Python Workers run
 Flask on Cloudflare (read 2026-09-02); whether self-hosted workerd does is unverified.
 
 ### 4e. The router
 
 The choice of row is a judgment, so it is a question put to a decision model, never a regex and never a
-sentence in a prompt. Low confidence takes the heavier row. The questions live in one data file beside their
+sentence in a prompt. It decides what to try, and nothing more. Low confidence takes the heavier row. The questions live in one data file beside their
 reader, as they do in ultrawrite today. An open-weights decision model now exists (Clef, read 2026-10-01), so
 this judgment can run in the owner's zone.
 
@@ -168,8 +200,8 @@ working session.
 
 One agent lives in each room. Its memory, its unfinished work and its schedule are held in a cell, so a crash
 or an expired sign-in costs it nothing: new hands attach and it continues mid-thought. It sleeps at no cost
-and wakes on four things: an owner's ✎ note, a probe turning red, a release arriving from the operator, or a
-schedule the owner enabled.
+and wakes on four things: an owner's ✎ note, a check failing or an outside act being held, a release arriving
+from the operator, or a schedule the owner enabled.
 
 It carries the owner's agent package (identity, voice, restrictions, accumulated business knowledge), loaded
 before the room describes itself. The package is a directory of plain files the owner can
@@ -182,43 +214,81 @@ elections.
 
 ## 5. The gate
 
-This is ultrapowers, next generation. Today it runs a plan and dies. Here it is a room's legislature: the plan
-is the ballot, the probes are the eligibility rules, and the receipt is what the owner reads.
+This is ultrapowers, next generation. Today it runs a plan and dies. Here it is a room's legislature: the
+candidate is on the ballot, its computed difference from today's version is the case for it, and the receipt
+is what the owner reads.
+
+How a candidate is judged was rewritten a day after the rest. `2026-12-03-verification.md` holds the design,
+its prior art and its order of proof. §5c below is a summary of it.
 
 ### 5a. A candidate
 
-A candidate is a copy of the room: the changed code, plus a clone of the data, with the Broker set to withhold
-every outside act. A candidate can read everything and say nothing.
+A candidate is a copy of the room: the changed code, plus a clone of the data. Its copy holds no credential
+at all, so withholding outside acts is not a switch that can be left in the wrong position. A candidate can
+read everything and say nothing.
 
 ### 5b. The claim
 
 An owner's ✎ note is already a claim in their own words. The standing author restates it as one do-and-see
-sentence and the owner confirms it in one touch. Their edit is the claim.
+sentence and the owner confirms it in one touch. Their edit is the claim. Where the ask can be read more than
+one way, the owner also rules on a deciding case (§5c).
 
-### 5c. Three judges
+### 5c. Judged by difference
 
-1. **The claim's own probes.** One command per behaviour, computing a fact.
-2. **The standing probes.** Every probe from every earlier election in this room. The room accumulates its
-   promises the way a court accumulates case law.
-3. **The shadow run.** The candidate is fed the business's real events beside production, with its outside
-   acts withheld. The report reads: "it would have sent the same 43 invoices and 2 different ones; here are
-   the two." Nobody writes this test. The ledger is the test.
+The first draft had three judges: the claim's own probes, every earlier election's probes, and a shadow run.
+The first two are withdrawn. A probe checks one fact its author thought to check, and a standing set of them
+rots. The shadow run survives and becomes the centre.
 
-Money paths are deterministic, so the shadow run compares them exactly. Drafted text is not, so it is shown to
-the owner and judged by eye.
+**Production is the specification.** A room already holds one thing its owner trusts, the version running
+today. A change is described and judged as a difference from it, never against a written specification.
+
+- **The signed difference.** Today's version and the candidate are fed the same situations: real history,
+  history altered in known ways, and every short sequence of actions in a miniature business. Every result
+  that differs is collected. The machine fits the shortest rule that explains all of it with nothing left
+  over, and the owner signs that sentence with the changed documents beside it: "it would have sent the same
+  43 invoices and 2 different ones; here are the two, and here is the rule." A change whose effect has no
+  short description is refused.
+- **The deciding case.** Agents write several candidates from deliberately different readings of the ask. The
+  machine groups them by what they do, finds the smallest real situation that separates two groups, and asks
+  the owner which is right. Each answer is kept as a permanent rule of the room.
+- **The control.** Every run includes a candidate that changes nothing. If it shows a difference, the
+  comparison is not exact and the report is void.
+- **Planted mistakes.** Deliberate errors are put in the candidate to count how many the layers above catch.
+
+Money paths are deterministic, so they are compared exactly. Drafted text and the look of a screen are not,
+so they are shown to the owner and judged by eye.
+
+Two laws sit over all of it. Models propose, and nothing a model says is evidence: a candidate, a situation, a
+rule and a deciding case are each checked by running them. And the agent writing a change cannot see or touch
+the checks.
+
+The three combinations were searched for on 2026-12-03 and not found; every ingredient has an ancestor.
+Whether a person who does not program can tell a right difference sentence from a subtly wrong one is the
+largest unknown (#1630).
 
 ### 5d. Two checks that forks make possible
 
-- **The undo check.** Run the migration forward, run the probes, run it backward, and compare with the
+- **The undo check.** Run the migration forward, run the checks, run it backward, and compare with the
   original. "This can be undone" becomes a computed fact.
 - **The uninstall check.** Install the appliance, remove it, and compare. An appliance that leaves anything
   behind is not eligible.
+
+The verification note proposes two changes here, not adjudicated. Undo would be proved by replay and not by a
+hand-written backward step: un-electing returns to the earlier version and replays the events since, and the
+events the old version cannot accept are the stated cost. And uninstall would be checked after the appliance
+has been used, not only after it was installed.
 
 ### 5e. Election
 
 The owner picks. The fork was the rehearsal: the elected change is then applied to live data, and the backward
 step is held for a set window. Before the pick, the receipt states what un-electing would cost, including any
-outside act that could only be compensated and any that could not be undone at all.
+outside act that could only be compensated and any that could not be undone at all. It also lists any new
+power the change asks for: a permission, a schedule, a kind of outside act.
+
+**The held emission.** After the pick, the previous version keeps running, silently, on every live event. A
+difference the signed sentence predicts is expected. Any other difference holds the outside act at the Broker
+and asks a person before it leaves. A situation nobody foresaw then costs a question, not a wrong act. How
+long the old version is kept is open.
 
 ### 5f. Tournaments
 
@@ -277,6 +347,17 @@ The clean-room rebuild does not replace the running systems. It runs for office 
 
 No migration day exists in this plan. There is an election, and the incumbent stays available.
 
+A reading of the first engagement's current system on 2026-12-03 (one page and its menu) found about twenty
+small tools, each with its own store. Three things follow.
+
+- **The rewrite sorts them.** A tool that owns money facts joins the money spine; one that talks to an outside
+  service becomes a gatekeeper; one that owns other facts becomes an appliance; one that only shows facts
+  becomes a view. A first guess is about five appliances, a handful of gatekeepers, and the rest views.
+- **Recording starts now.** Twenty stores hold results, not a record of what came in. A recorder added to the
+  current tools gives real inputs to replay by the time a room exists.
+- **The elections come one at a time.** The order pipeline and the money first, run beside the current system
+  until the two agree; then each remaining tool, as its own election.
+
 ---
 
 ## 9. What we take, and what we refuse
@@ -284,7 +365,7 @@ No migration day exists in this plan. There is an election, and the incumbent st
 | From | We take |
 |---|---|
 | The August sketch | Room and agent, dated knobs in the owner's hands, the Keeper and the Broker, the second seat, the falsification log |
-| Ultrapowers | Probes as the only proof, claims confirmed in one touch, judgments as questions, readings with sizes, the plan as a submission |
+| Ultrapowers | A fact is a computation, claims confirmed in one touch, judgments as questions, readings with sizes, the plan as a submission. Probes as the only proof stay in the factory and are not carried into a room. |
 | The Cordis paper | Acquisition and emission, effects that carry their inverse, extensions that declare what they need |
 | Morrell | Object capabilities, no ambient authority, the harness around untrusted code |
 | Cloudflare OS | The supervisor-and-facets layout, the lifecycle of an outside act, release lineage, role-shaped seats, metadata-only operator access |
@@ -313,10 +394,14 @@ A sequence of things to prove, each with the result that would stop it. It is no
 2. **The smallest room.** A supervisor, a ledger, one knob, one appliance, one stubbed gatekeeper, two seats,
    and every agent switched off. *Stops if* the kernel cannot stay inside its line budget while doing only
    this.
-3. **The first election.** One real ask from the owner's request log, as a candidate on cloned data, judged by a
-   shadow run over last month's ledger. *Stops if* replay cannot be made deterministic for the money paths.
+3. **The first election.** One real ask from the owner's request log, as a candidate on cloned data, judged by
+   its difference from the running version over the ledger (#1625). *Stops if* replay cannot be made
+   deterministic for the money paths, which a do-nothing candidate shows at every run. The verification note
+   splits what follows into four steps of its own: fit one sentence (#1627), force a deciding case (#1628),
+   hold one emission (#1629), and have a person who does not program read the result (#1630).
 4. **The incumbent's shadow.** The new room against the current app's whole history. *Stops if* the count of
-   differing invoices does not fall to zero.
+   differing invoices does not fall to zero. It needs a record of what came in, so a recorder goes into the
+   current tools first.
 5. **The standing author.** One month of real asks routed down the slope. *Stops if* fewer than about four in
    ten are absorbed without the operator.
 6. **A second room.** Only when a second paying engagement asks for it. This is where the fleet report, the
@@ -332,6 +417,8 @@ A sequence of things to prove, each with the result that would stop it. It is no
 - Owners will not hold their own accounts, and hosting creeps in.
 - An injected instruction produces one unapproved outside act. That halts all expansion of the slope.
 - The bookkeeper's weekly reconciliation time does not fall.
+- An owner signs a wrong difference sentence, or cannot tell a right one from a subtly wrong one.
+- Differences do not compress: most real changes need a sentence too long to read.
 - The owner does not use it daily, or does not renew. This outranks every other datum.
 
 ---
@@ -347,6 +434,13 @@ A sequence of things to prove, each with the result that would stop it. It is no
 6. Whether Cloudflare OS's gatekeeper kit can be used on its own, saving us the connectors.
 7. What the room is called by the people who use it, and what the gate is called once it is no longer a plugin.
 8. The licence.
+9. Whether the platform gives one order of events across the supervisor and its facets (#1621).
+10. Whether the money spine of a business with deposits, credits, returns and drop shipping fits the kernel's
+    line budget (#1624).
+11. How long the previous version is kept running after an election.
+
+On question 7: **Showtime** is the working name for the pattern as a whole (operator's pick, 2026-12-03),
+with a draft theater vocabulary in the verification note's appendix. Nothing is renamed.
 
 ---
 
@@ -371,11 +465,40 @@ Read during the sitting (each once, on the date given, none tested by us unless 
 Not yet known:
 
 - What tomorrow's workerd release contains.
-- Whether `ctx.facets.clone()` and the Worker Loader exist on self-hosted workerd.
+- Whether `ctx.facets.clone()` and the Worker Loader exist on self-hosted workerd. A second reading on
+  2026-12-03 found nothing published by Cloudflare on forking a Durable Object's storage, which disagrees
+  with the reading of Cloudflare OS above.
 - Whether Python Workers run on self-hosted workerd.
 - Whether a subscription-billed model call can be made on behalf of an agent whose mind is in a cell.
 - The current contents of the first owner's request log.
 - Cold-start and memory figures for any of this on a machine the owner would actually hold.
+
+---
+
+## 14. Revised 2026-12-03
+
+Made to agree with `2026-12-03-verification.md`. The original is commit `75a06dfa`.
+
+| Where | What changed |
+|---|---|
+| §1 | A candidate is judged as a difference from the version running today |
+| §2, rule 10 | A judgment may route or suggest and never decides |
+| §4a | One ledger, not one object; the room never waits on the outside |
+| §4b | The ledger records what came in; always-true sentences are checked on every write, with standing exceptions |
+| §4c | A separate way in for public traffic |
+| §4d, §4e | Three proposals noted as not adjudicated; the router decides only what to try |
+| §4f | The standing author wakes on a failed check or a held act, not a red probe |
+| §5, §5a, §5b | The gate's framing; a candidate holds no credential; the deciding case |
+| §5c | Three judges replaced by judgment by difference. The two probe judges are withdrawn. |
+| §5d | Undo by replay and uninstall after use noted as not adjudicated |
+| §5e | New powers on the receipt; the held emission |
+| §8 | The current system is about twenty tools: how they are sorted, recording now, one election at a time |
+| §9 | Probes as the only proof are not carried into a room |
+| §10 | Steps 3 and 4 point to the verification note's steps and the recorder |
+| §11, §12, §13 | Two more ways to be wrong, three more open questions, the working name, one conflicting reading |
+
+Not changed: the ten rules apart from the clause on rule 10, the Broker's lifecycle, the factory, and the
+positions on Cloudflare OS, the shared-text merge and building for the first engagement.
 
 ---
 
