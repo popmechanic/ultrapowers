@@ -408,6 +408,7 @@ The four research files are kept as written in `2026-12-03-verification-research
 - **On non-programmers verifying.** A 2025 study of business users and AI-generated analyses (arXiv
   2508.06484, seen in a search excerpt only).
 - **Kitesurf** (Cloudflare's post, 2026-08-06) and **the UI SDK** (ui-sdk.dev, several pages unread).
+- **TanStack Oracles,** one post, from a reader agent's summary; its lessons are in §18.
 
 Measured by us, earlier: a facet fork and seed in 16 ms (2026-09-16, laptop, celld 0.5.0, n=20).
 
@@ -488,6 +489,71 @@ dashboard's own buttons are already a fixed list of actions, which is what §6 n
 
 The pattern underneath is old and well understood: an append-only log of inputs handled strictly in order,
 known as event sourcing with a single writer. What is new in this note sits on top of it.
+
+---
+
+## 18. Lessons from TanStack Oracles (*not adjudicated*)
+
+Added later on 2026-12-03. Read: the post "Introducing TanStack Oracles" by Kyle Mathews
+(https://tanstack.com/blog/introducing-tanstack-oracles), once, through a reader agent's summary. The page
+showed 2026-12-03, which may be the day it was fetched and not the day it was published. It calls itself an
+early preview. Everything below is Claude's proposal and was not put to the operator as a question.
+
+### 18a. What it is
+
+A person writes a **law**: one plain sentence about how the software must behave, with the decision behind
+it and what it does not claim. Beside the law sits a **model**, a deliberately simple second calculation of
+the right answer. The tool generates sequences of actions, runs them against the real code, and compares the
+result with the model after every step. A failing sequence is shrunk to its smallest form.
+
+### 18b. How it differs from this design
+
+| | TanStack Oracles | This design |
+|---|---|---|
+| The code is compared against | A simple second implementation someone wrote | The version running today |
+| It serves | A developer working on a library | An owner who does not read code |
+| The person approves | Laws, written before the work | A sentence fitted to the observed difference |
+| Its weak point | The model may share the code's mistake, and its independence is reviewed by hand | Today's version may itself be wrong, and a wholly new feature has little to differ from |
+
+The two weak points are each other's strengths. Theirs needs nobody to trust a running version. Ours needs
+nobody to write or review a model.
+
+### 18c. Five things to take
+
+1. **Reach checks.** They confirm, from what actually ran, that a situation was entered, and not only that
+   the input contained it. The receipt in §7 says every short sequence held, and says nothing about whether
+   those sequences exercised the changed code. So each source of situations in §6 reports how many of its
+   cases reached the change, and a run that reached it zero times is "could not be judged", never a pass.
+2. **A surviving planted mistake is explained, not counted.** §7 shows "197 of 200 caught" with a link.
+   Theirs may not be waived: each survivor is traced to a missing situation, something the comparison could
+   not see, a weak always-true sentence, or behaviour the rules permit. The receipt would carry the reason
+   for each survivor, and an unexplained one would block the election. Who writes the reason, when Law 2 says
+   a model's word is not evidence, is open.
+3. **Calibrate the checker directly.** They hand the checker a deliberately wrong observation and require
+   the right law to reject it. §12's known-bad candidates test the gate through a whole candidate, which is
+   coarser. A calibration per always-true sentence and per kind of comparison is cheaper and names what
+   failed. Their own account is the argument: tightening one lenient checker made 26 of 378 existing cases
+   fail with no new cases generated.
+4. **A law carries its authority and its limits.** Each always-true sentence, and each ruling an owner gives
+   on a deciding case (§5b), would record the decision behind it and what it does not claim. A ruling that
+   has outlived its reason can then be found and retired by the owner.
+5. **Compare after every step.** §6 says the always-true sentences are checked after every step. The
+   comparison of old against new should say the same: a wrong state in the middle that a later event corrects
+   is a difference, and a comparison of final states alone would miss it.
+
+### 18d. One thing it may answer
+
+Open question 4 in §15 asks what a wholly new feature, or a business with no history, is compared against.
+Their answer is a model: the simplest possible second calculation, kept independent of the real code. For a
+new money rule that could be the table itself, read directly. This is a possible route and not a decision;
+it brings back a thing someone must write and someone must judge to be independent, which §2 set out to
+remove.
+
+### 18e. What it does not show
+
+The post reports bugs found in every one of more than 100 repositories and gives no counts, no rate of false
+alarms and no cost. It says nothing about hiding checks from the agent that writes the code. Its only
+measured figure is the 26 of 378.
 
 ---
 
