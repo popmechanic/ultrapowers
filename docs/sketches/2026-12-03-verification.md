@@ -372,6 +372,11 @@ Step 5 is the one nobody has published and the one the whole design leans on.
 7. Whether a room's storage can be forked off Cloudflare's network. The earlier trail read a facet clone call
    inside Cloudflare OS; today's reading found nothing published on forking. This belongs to #1621.
 8. The sections marked *not adjudicated*.
+9. The name. **Showtime** is the working name for the pattern as a whole (operator's pick, 2026-12-03), from
+   the theater: a stage manager calls every cue in order from the prompt book, and show time is the position
+   in that line of cues, not the wall clock. It is a well-known television brand, so it is checked by someone
+   qualified before anything is published under it. A theater vocabulary for the other named things is in the
+   appendix, as a draft.
 
 ---
 
@@ -411,6 +416,178 @@ Not known:
 - How fast replay, the invented futures and the miniature business run on any machine.
 - Whether anyone has shipped these combinations. The searches were not systematic.
 - Everything in the earlier sketch's own list of unknowns, which this design inherits.
+
+---
+
+## 17. Revisions after reading the first engagement's current tools
+
+Added later on 2026-12-03. The operator showed Claude the system the first room will replace. Read: one
+dashboard page and its menu, read-only; the tools behind the menu were not opened. It is about twenty small
+tools, each with its own store, and the dashboard alone joins at least six concerns on one screen. The plan is
+a full rewrite onto this design, keeping the business logic and the rough experience, so the twenty stores are
+not kept.
+
+Claude's judgment: the design can carry a business of this complexity, by load with a wide margin, if four
+things are revised. This is reasoning, not a measurement.
+
+### 17a. Four revisions
+
+1. **One ledger, not one actor.** "Single actor" was loose wording. A room has many objects: an agent's mind,
+   each candidate's copy, anything facing the public. What must be single is the order of business events.
+   Every write to business facts passes one sequencer, gets the next number, and is written to the ledger
+   before anything acts on it. Appliances react to the ledger in that order and never write to one another
+   directly. If each appliance kept its own log, the order between them would be undefined and exact replay,
+   on which §5 and §6 rest, would be lost.
+2. **The room never waits on the outside.** If handling an event pauses for an outside answer, other events
+   can be handled in the gap. So every slow thing is two events: a request recorded going out, and the result
+   arriving later with its own number.
+3. **Public traffic gets its own way in.** A website or a customer's payment page means strangers. They reach
+   a separate, stateless edge that can only place a typed request into the room. The earlier sketch has a gate
+   for acts going out and nothing equivalent for requests coming in.
+4. **Always-true sentences allow known exceptions.** Real books carry open mismatches: the current system
+   shows dozens of vendor orders matched to no customer order. A rule that refused every such case would
+   refuse writes on the first day. Each rule carries a list of standing exceptions, and the list may only
+   shrink.
+
+### 17b. How the twenty tools would be sorted
+
+For each tool, one question: does it own facts nobody else owns?
+
+| It | Becomes |
+|---|---|
+| Owns money facts | Part of the money spine |
+| Talks to an outside service | A gatekeeper |
+| Owns facts of its own that are not money | An appliance |
+| Only shows or arranges facts held elsewhere | A view |
+| Is a number someone tunes | A dated knob |
+| Is not the business | Outside the room |
+
+A first guess, from one page: about five appliances, a handful of gatekeepers, and the rest views. The
+dashboard's own buttons are already a fixed list of actions, which is what §6 needs.
+
+### 17c. What this changes in the order of proof
+
+- **Start recording now.** Replaying the incumbent's history (the earlier sketch's step 4) assumed a record of
+  what came in. Twenty stores probably hold results and no such record. A recorder added to the current tools,
+  logging every action and every outside answer, gives real inputs to replay by the time a room exists.
+- **Port the order pipeline and the money first**, run it beside the current system until the two agree, then
+  port the remaining tools one at a time, each as its own election.
+- **Checking costs more with size.** A copy holds every appliance, and the miniature-business search grows
+  quickly with many lists of actions. The fences bound it: a change to one appliance is judged against what
+  can reach that appliance.
+
+### 17d. What this does not settle
+
+- Whether a call from the supervisor into an appliance's own database stays inside one turn. If not, the
+  sequencer is ours to build. This belongs to #1621.
+- Whether the money spine for a business with deposits, balances, credits, returns and drop shipping fits the
+  kernel's line budget (#1624).
+- What the other tools actually do. No census was taken, by the operator's choice; a surprise could add an
+  appliance or a gatekeeper.
+
+The pattern underneath is old and well understood: an append-only log of inputs handled strictly in order,
+known as event sourcing with a single writer. What is new in this note sits on top of it.
+
+---
+
+## Appendix. A theater vocabulary (draft)
+
+**A draft and a thought experiment. It may be too clever by far.** Nothing is renamed: the sketches, the
+issues and the rest of this note keep their words, and this table only translates. The operator chose the
+reading in which agents are the actors.
+
+> Actors audition, the director casts, and the stage manager calls the show.
+
+The actors' work happens in the rehearsal room. What they devise is shown to the director as an audition. Once
+cast, it is written into the prompt book, and from then on the stage manager runs it from the book.
+
+One caution wherever this is used: engineers say "actor" for a unit that handles one message at a time. Here
+that is the stage manager, not an agent.
+
+**People**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Owner | Director | Decides what the show is and does not operate it |
+| Second seat | Company member | Their own pass and their own duties |
+| Operator | Technical director | Builds and maintains the stage itself |
+| Agents | Actors | The operator's pick |
+| Standing author | The lead | The resident actor who holds the show together |
+| Builders | The ensemble | Actors working in numbers |
+
+**The place**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Room | Theater | The building the director holds |
+| Production, the running version | The show | What is on tonight |
+| Kernel | The stage | Fixed, load-bearing, never up for casting |
+| Factory | The workshop | Where actors develop new work away from the house |
+| Seat | Pass | Which doors you may open |
+| The wall | The stage itself | Changing it is the technical director's job |
+
+**Running the show**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| Sequencer, supervisor | Stage manager | One voice calls the show |
+| Ledger | Prompt book | Every cue, numbered, in order |
+| Event | Cue | "Cue 42, go" |
+| Position in the ledger | Show time | The count of cues, not the wall clock |
+| Knob | Level | A setting, with the date it was set |
+| Knob store | The board | Where levels are set |
+| Money spine | Box office | Where the money is counted, strictly |
+| Always-true sentences | House rules | They hold whatever is playing |
+| Appliance | Set piece | Built, brought on, and removed whole |
+| Registry | The plot | The list of what is on stage |
+| View | Scene | What the house sees, arranged from stock |
+| Catalog and its pieces | Stock and props | Ready-made, reused |
+| Every agent switched off | Cue-to-cue | The stage manager works through the cues with no actors performing |
+
+**The outside world**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| The outside | The house | Once said to the house, it cannot be unsaid |
+| Outside act | A line | Something delivered to the house |
+| Broker | Stage door | Everything in or out passes it |
+| Gatekeeper | Doorkeeper | One per outside service |
+| A public way in | Front of house | The audience never comes backstage |
+| Held emission | A hold | "Hold, please" is the call that stops a show for safety |
+| Propose | Standby | The warning before a cue |
+| Simulate | Mark it | Going through the motions without performing |
+| Approve and apply | Go | The call |
+| Compensate | Cover | Recovering from a line that went wrong |
+| Unknown outcome | Unknown outcome | No theater word was found that does not also mean "failed" |
+
+**Changing the show**
+
+| In the sketches | In the theater | Why |
+|---|---|---|
+| The gate | Casting | The whole process of choosing |
+| Claim, the owner's note | A note | Directors give notes; this already is one |
+| Candidate | An audition | One attempt |
+| The copy a candidate runs on | Rehearsal room | The full show with no house |
+| Replay of history | Run-through | The whole show from the book |
+| The miniature business | Model box | The scale model designers use |
+| Invented futures | Improv | Variations on real material |
+| Control run | Clean run | Nothing changed, so nothing should differ |
+| Sealed exam | Closed audition | The auditioner does not see the panel's notes |
+| Planted mistakes | Flubs | Deliberate ones, to see who notices |
+| Signed difference | New pages | Script changes are issued as pages, and the director approves them |
+| Deciding case | Line reading | Two actors read one line differently and the director picks |
+| Tournament | Callbacks | The finalists, compared |
+| Receipt | Casting sheet | What the director reads before choosing |
+| Elect | Cast | The choice |
+| An election takes effect | Opens | It is now in front of the house |
+| The previous version, kept ready | Last night's book | A script, not a performer |
+| Un-elect | Go back to last night's book | |
+| Uninstall | Strike | The word for taking a set piece away |
+| Migration | Restaging | The shape of the show changes |
+| Kernel release | Refit | Work on the stage, proposed by the technical director |
+| Time slider | Revival | The show as it stood on an earlier night |
+
+Left alone: the Flock, which is the workshop's own tool and has a name.
 
 ---
 
