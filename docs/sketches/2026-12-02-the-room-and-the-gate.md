@@ -235,7 +235,8 @@ same cell.**
   never as a row in a store the supervisor hosts.
 - **Three coarse roles.** Each seat, or a role that seats share, holds read, read-write or admin on each store
   (data) and on each appliance (code), in the manner of a shared document. Admin on code is the right to ask
-  for and elect changes to it. The roles decide which capability object a seat receives (§4a); TinyBase's
+  for changes to it and to see its candidates. Electing stays with the owner, who may hand it to another
+  seat for named appliances (operator, 2026-12-04). The roles decide which capability object a seat receives (§4a); TinyBase's
   `authorize` admits a socket to a store and marks a reader read-only.
 - **Inbox tables and state tables.** A browser may only add a new row, whole, to an inbox table. Only the
   room writes state tables. The room takes each inbox row as a typed request: it numbers it, checks the
@@ -634,7 +635,7 @@ Doltlite spike (#1625) and the TinyBase check, each of 2026-12-04.
 | §4a | The sequencer is ours: facet writes are outside the root's transaction. An appliance's data is a namespace in the room's Doltlite file, not a facet's database |
 | §4b | A request is numbered on arrival; a browser's clock stamp is ignored |
 | §4f, §7, §10, §13 | "Cell", celld's word for a durable home, replaced by "Durable Object" |
-| §4g | New: client sync with TinyBase, stores split by audience (the public store served from the edge), read, read-write and admin roles, inbox and state tables, the election number in the sync path, the room's four duties, and the cost to users |
+| §4g | New: client sync with TinyBase, stores split by audience (the public store served from the edge), read, read-write and admin roles (electing stays with the owner, who may delegate it per appliance), inbox and state tables, the election number in the sync path, the room's four duties, and the cost to users |
 | §5a | Doltlite branches are the leading way to copy a candidate's data, with the spike's results and its risks. The ledger stays outside Doltlite; `main` is committed at each ledger checkpoint |
 | §5d, §5e, §5g | The undo and uninstall checks by root hash; election as a catch-up merge and fast-forward; un-electing only by a revert, with point-in-time restore kept for disaster recovery; the time slider on Doltlite |
 | §9 | Cloning removed from what the platform gives; Doltlite and TinyBase added; the room merges rows, never text |
