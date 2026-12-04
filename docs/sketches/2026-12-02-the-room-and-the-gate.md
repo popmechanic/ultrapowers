@@ -94,7 +94,9 @@ making the first engagement the first room and the gate the only shared artifact
 
 One supervisor Durable Object per room. That object is the kernel. Around it:
 
-- **One facet per appliance**, each with its own SQLite database, deleted whole when the appliance is removed.
+- **One namespace per appliance** in the room's Doltlite file (§5a): its own tables under its own prefix,
+  versioned and branched with everything else, and dropped whole when the appliance is removed. A facet, if
+  an appliance has one, holds only what may be lost, such as a cache.
 - **One Dynamic Worker per appliance**, loaded from source, handed only the capabilities it was granted, with
   no outbound network at all.
 - **One capability object per seat.** The owner and the bookkeeper each receive a different object when they open the room.
@@ -126,7 +128,8 @@ Seven things, and nothing else.
    handled, any random number drawn, every answer an outside service gave, and the order. A short list of
    always-true sentences, such as "the books balance", is checked inside each write, and a write that would
    break one is refused. Each sentence carries a list of standing exceptions that may only shrink, because
-   real books arrive with open mismatches.
+   real books arrive with open mismatches. A request is numbered when the room takes it; the clock a browser
+   stamped on it is ignored (§4g).
 2. **The knob store.** Every business rule is a triple: value, effective-from, set-by. The kernel ships the
    validators and the owner supplies the values. A validator may be narrowed by the operator and is never
    widened silently.
@@ -206,7 +209,7 @@ working session.
 
 ### 4f. The standing author
 
-One agent lives in each room. Its memory, its unfinished work and its schedule are held in a cell, so a crash
+One agent lives in each room. Its memory, its unfinished work and its schedule are held in a Durable Object, so a crash
 or an expired sign-in costs it nothing: new hands attach and it continues mid-thought. It sleeps at no cost
 and wakes on four things: an owner's ✎ note, a check failing or an outside act being held, a release arriving
 from the operator, or a schedule the owner enabled.
@@ -227,7 +230,9 @@ same cell.**
 
 - **Stores split by audience.** A room holds several stores, one per audience, such as the owner, the
   bookkeeper and the public page. A store's reader can read all of it, so what an audience may not see lives
-  in a store it cannot join.
+  in a store it cannot join. The public audience is the exception: its store is a read-only copy the room
+  pushes out to the separate edge (§4c), and a stranger's request enters at the edge as a typed request,
+  never as a row in a store the supervisor hosts.
 - **Three coarse roles.** Each seat, or a role that seats share, holds read, read-write or admin on each store
   (data) and on each appliance (code), in the manner of a shared document. Admin on code is the right to ask
   for and elect changes to it. The roles decide which capability object a seat receives (§4a); TinyBase's
@@ -287,8 +292,10 @@ Object's storage (read 2026-12-03 and 2026-12-04). So the room's business tables
 [Doltlite](https://dolthub.com/blog/2026-08-31-doltlite-beta), DoltHub's fork of SQLite with git-style
 branches, diffs and merges, and `main` is production. A candidate is a branch off `main`. Its code, a Dynamic
 Worker with no credential, is handed a stub bound to that branch: it reads everything and writes only its
-branch. The isolation is a capability, not a copy. The supervisor's own bookkeeping (the sequencer, alarms,
-the Broker's queue) can stay in native SQLite beside it.
+branch. The isolation is a capability, not a copy. The ledger and the supervisor's own bookkeeping (the
+sequencer, alarms, the Broker's queue) stay in native SQLite beside it, so no branch operation touches them.
+`main` is committed at every ledger checkpoint, at least daily, so a replay of any window starts from a
+commit (a design inference, not tested).
 
 A spike on 2026-12-04 (n=1, local workerd, one instance, not Cloudflare) ran DoltHub's WebAssembly build
 0.51.18 inside a Durable Object, with the database file stored in the object's own SQLite. On a
@@ -346,13 +353,13 @@ The three combinations were searched for on 2026-12-03 and not found; every ingr
 Whether a person who does not program can tell a right difference sentence from a subtly wrong one is the
 largest unknown (#1630).
 
-### 5d. Two checks that forks make possible
+### 5d. Two checks that branches make possible
 
 - **The undo check.** Run the migration forward, run the checks, run it backward, and compare with the
   original. "This can be undone" becomes a computed fact. On Doltlite the comparison is two root hashes
   (`dolt_hashof_db`), since identical rows give identical hashes (documented, not yet run by us).
-- **The uninstall check.** Install the appliance, remove it, and compare. An appliance that leaves anything
-  behind is not eligible.
+- **The uninstall check.** Install the appliance, remove it, and compare root hashes the same way. An
+  appliance that leaves anything behind is not eligible.
 
 The verification note proposes two changes here, not adjudicated. Undo would be proved by replay and not by a
 hand-written backward step: un-electing returns to the earlier version and replays the events since, and the
@@ -361,17 +368,19 @@ has been used, not only after it was installed.
 
 ### 5e. Election
 
-The owner picks. The fork was the rehearsal: the elected change is then applied to live data, and the backward
+The owner picks. The branch was the rehearsal: the elected change is then applied to live data, and the backward
 step is held for a set window. Before the pick, the receipt states what un-electing would cost, including any
 outside act that could only be compensated and any that could not be undone at all. It also lists any new
 power the change asks for: a permission, a schedule, a kind of outside act.
 
 On Doltlite, election is a catch-up merge then a fast-forward: `main` is merged into the candidate, because
 production moved while it was judged, the difference is checked again, and `main` moves to the candidate. A
-clean cell-level merge is not proof the result is right, which is why the difference is re-checked. There are
-two ways back. The previous commit stays in the history, so un-electing is a revert of the merge or a reset of
-`main`. Cloudflare's point-in-time restore can also rewind the whole room within 30 days; it only rewinds the
-same object, so it serves undo but never makes a copy.
+clean cell-level merge is not proof the result is right, which is why the difference is re-checked.
+
+There is one way back. Un-electing is a revert: a new commit on `main` that undoes the election's merge,
+written to the ledger like any other event. The ledger lives outside Doltlite (§5a), so no branch operation
+touches it. Cloudflare's point-in-time restore rewinds the whole object, ledger included, so it is kept for
+disaster recovery and is never how an election is undone.
 
 **The held emission.** After the pick, the previous version keeps running, silently, on every live event. A
 difference the signed sentence predicts is expected. Any other difference holds the outside act at the Broker
@@ -387,7 +396,8 @@ receipt says how many.
 ### 5g. The time slider
 
 Every election is kept. The room can be served as it stood at any of them, which answers "what changed, when,
-and who asked."
+and who asked." On Doltlite this is `dolt_at_<table>('<commit>')`. An elected commit is never deleted, so
+`dolt_gc()` keeps it.
 
 ---
 
@@ -411,7 +421,7 @@ Where the operator's own work is made: kernel releases, gatekeepers, and the lar
 
 - **The Flock stays as it is.** It is the throughput tool for large, checkable work, and it is the rollback
   for everything in this sketch. No new effort goes into swarm width.
-- **Builders become durable.** A builder's mind lives in a cell and its hands are borrowed: an isolate for
+- **Builders become durable.** A builder's mind lives in a Durable Object and its hands are borrowed: an isolate for
   most work and a container only when a real machine is needed.
 - **Git is a photograph.** The factory keeps commits for GitHub and for the PR gate. Rooms keep elections.
 - **The factory may use anything on the platform.** Previews, repository storage, containers with credentials
@@ -466,7 +476,8 @@ What we refuse, and why:
 
 - **Cloudflare OS as a base.** It is a workspace for many users sharing agent-written apps, and our essential
   pieces would mean patching a kernel of seventeen thousand lines.
-- **A shared-text merge inside the room.** A room has one author per change. The weave stays in the factory.
+- **A shared-text merge inside the room.** A room has one author per change. It merges rows only, with
+  Doltlite at an election (§5e), never text. The weave stays in the factory.
 - **Operator-hosted rooms.** That is a hosted service with a pager and hostage data.
 - **Free-form code as the default route.** It is the last row of the slope, never the first.
 - **A preview that shares production's data.** That is the gap this whole design exists to close.
@@ -479,7 +490,7 @@ A sequence of things to prove, each with the result that would stop it. It is no
 
 1. **Read the ground.** On Cloudflare: a facet, a Dynamic Worker with no network, a Python Worker, and
    Doltlite inside a Durable Object at a realistic size (#1625). On the inference route: one agent turn billed
-   to a subscription from inside a cell's reach. The earlier stop condition, that loading might exist only on
+   to a subscription from inside a Durable Object. The earlier stop condition, that loading might exist only on
    Cloudflare's network, is retired with rule 2's old wording (2026-12-04). *Stops if* Doltlite cannot hold a
    room on Cloudflare: the object runs out of memory, merging a `main` that moved takes more than a few
    seconds, or Cloudflare refuses the bundle. Candidates would then need another way to copy data.
@@ -574,11 +585,12 @@ Settled by the 2026-12-03 release (read, not tested):
 
 Not yet known:
 
-- Whether a subscription-billed model call can be made on behalf of an agent whose mind is in a cell.
+- Whether a subscription-billed model call can be made on behalf of an agent whose mind is in a Durable Object.
 - The current contents of the first owner's request log.
 - Cold-start and memory figures for any of this on a machine the owner would actually hold.
 - Whether Doltlite runs on Cloudflare, and its memory, merge time and `dolt_gc()` pause at a realistic size.
 - How long a client request takes from inbox row to state on Cloudflare (§4g).
+- Memory for Doltlite and the room's synced stores together in one supervisor.
 
 ---
 
@@ -619,16 +631,19 @@ Doltlite spike (#1625) and the TinyBase check, each of 2026-12-04.
 | §2, rule 1 | The developer owns the kernel's code; the business always owns its data, and can take it as a plain SQLite file |
 | §2, rule 2 | Build on what Cloudflare runs; self-hosting is expected to follow and is not a design gate |
 | §3 | The room's platform list follows rule 2 |
-| §4a | The sequencer is ours: facet writes are outside the root's transaction |
-| §4g | New: client sync with TinyBase, stores split by audience, read, read-write and admin roles, inbox and state tables, the election number in the sync path, the room's four duties, and the cost to users |
-| §5a | Doltlite branches are the leading way to copy a candidate's data, with the spike's results and its risks |
-| §5d, §5e | The undo check by root hash; election as a catch-up merge and fast-forward; undo by revert or by Cloudflare's point-in-time restore |
-| §9 | Cloning removed from what the platform gives; Doltlite and TinyBase added |
+| §4a | The sequencer is ours: facet writes are outside the root's transaction. An appliance's data is a namespace in the room's Doltlite file, not a facet's database |
+| §4b | A request is numbered on arrival; a browser's clock stamp is ignored |
+| §4f, §7, §10, §13 | "Cell", celld's word for a durable home, replaced by "Durable Object" |
+| §4g | New: client sync with TinyBase, stores split by audience (the public store served from the edge), read, read-write and admin roles, inbox and state tables, the election number in the sync path, the room's four duties, and the cost to users |
+| §5a | Doltlite branches are the leading way to copy a candidate's data, with the spike's results and its risks. The ledger stays outside Doltlite; `main` is committed at each ledger checkpoint |
+| §5d, §5e, §5g | The undo and uninstall checks by root hash; election as a catch-up merge and fast-forward; un-electing only by a revert, with point-in-time restore kept for disaster recovery; the time slider on Doltlite |
+| §9 | Cloning removed from what the platform gives; Doltlite and TinyBase added; the room merges rows, never text |
 | §10, step 1 | Read on Cloudflare; the "loading exists only on Cloudflare" stop is retired, and Doltlite at size is the new stop |
 | §12 | Question 4 partly answered; question 9 settled |
-| §13 | Three readings added; five unknowns settled by the 2026-12-03 release; two new unknowns |
+| §13 | Three readings added; five unknowns settled by the 2026-12-03 release; three new unknowns |
 
-Not changed: the ledger, the Broker, judgment by difference, the factory, and the order of proof after step 1.
+Not changed: the ledger's rules, the Broker, judgment by difference, the factory's shape, and the order of
+proof after step 1.
 
 ---
 
