@@ -110,7 +110,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p>The answer has two parts, and the project is named after them.</p>
 
-<p><strong>The room</strong> is the software a business runs on. It lives on an account the owner holds. Its data sits in ordinary database tables the owner can open with any standard tool. It is shaped so that almost every change an owner wants is small, fenced and reversible.</p>
+<p><strong>The room</strong> is the software a business runs on. It lives on an account the owner holds. Its data sits in ordinary database tables the business owns, and can take away at any time as a file any standard tool opens. It is shaped so that almost every change an owner wants is small, fenced and reversible.</p>
 
 <p><strong>The gate</strong> is how a change gets in. Nothing is deployed. A change is built as a <em>candidate</em> in a copy of the room, checked by machines against the business's own history, and then chosen by the owner. We call that choice an election. Production is simply the candidate that won last time.</p>
 
@@ -193,7 +193,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
   <dt>Broker</dt><dd>The only part allowed to talk to outside services. It holds every credential.</dd>
   <dt>loader</dt><dd>Which extensions exist, at which version, with which permissions.</dd>
   <dt>election table</dt><dd>Which candidate is production, which came before, and how to undo each one.</dd>
-  <dt>seats</dt><dd>One identity per person, each with its own rights. A bookkeeper has her own seat, never a borrowed view of the owner's.</dd>
+  <dt>seats</dt><dd>One identity per person, each with its own rights. A bookkeeper has her own seat, never a borrowed view of the owner's. A seat holds read, read-write or admin rights on each part of the room. Electing a change stays with the owner, who may hand it to another seat for named appliances.</dd>
 </dl>
 
 <p>A room is made of many small objects, but it has exactly one order of events. Every write to a business fact passes through one sequencer, gets the next number, and is written to the ledger before anything acts on it. Appliances react to the ledger in that order and never write to each other directly. The room also never waits on the outside world. Anything slow is two events: the request recorded going out, and the answer arriving later with a number of its own. Both rules exist for the same reason. If the order of events is exact, the room's whole history can be replayed exactly, and the gate depends on that.</p>
@@ -314,7 +314,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p>This is the part we are proudest of, and the part nobody else seems to have built.</p>
 
-<p>When a change is larger than a rule or a view, the gate makes a candidate: the changed code, plus a clone of the room's real data. The copy holds no credentials at all, so keeping it quiet is not a switch someone could leave in the wrong position. A candidate can read everything and say nothing.</p>
+<p>When a change is larger than a rule or a view, the gate makes a candidate: the changed code, plus a branch of the room's real data. The copy holds no credentials at all, so keeping it quiet is not a switch someone could leave in the wrong position. A candidate can read everything and say nothing.</p>
 
 <figure>
   <div class="plate">
@@ -338,7 +338,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
     <rect class="ba" x="490" y="130" width="280" height="110" rx="3"/>
     <text class="th ta" x="508" y="161">Candidate</text>
     <text x="508" y="192">changed code</text>
-    <text x="508" y="214">a clone of the data</text>
+    <text x="508" y="214">a branch of the data</text>
 
     <line class="ln" x1="230" y1="240" x2="230" y2="288" marker-end="url(#f4a)"/>
     <text class="tm" x="242" y="270">outside acts are sent</text>
@@ -636,8 +636,8 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 <p>Everything above follows from these. A design that breaks one is wrong, however tidy it looks.</p>
 
 <ol class="rules">
-  <li>The owner's account, the owner's data, in tables any standard tool can open.</li>
-  <li>A room uses only building blocks that can also run on a machine the owner controls.</li>
+  <li>The developer's code, the business's data: the business always owns its data and can take it away.</li>
+  <li>A room builds on what Cloudflare runs. Running on the owner's own machines is expected to follow.</li>
   <li>One person can read the whole kernel.</li>
   <li>The room works with every agent switched off.</li>
   <li>Money never moves on a model's discretion.</li>
@@ -650,16 +650,16 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 
 <h2>What it is built on</h2>
 
-<p>We chose Cloudflare's open runtime, <a href="https://github.com/cloudflare/workerd">workerd</a>, because its building blocks match this design closely and because it is open source. A Durable Object is a small program with its own private database that only one copy of ever runs. That is our kernel. A facet is a child of one with a separate database. That is an appliance's storage. A Dynamic Worker is code loaded at run time into a sandbox that can reach only what it is handed. That is an appliance.</p>
+<p>We chose Cloudflare's open runtime, <a href="https://github.com/cloudflare/workerd">workerd</a>, because its building blocks match this design closely and because it is open source. A Durable Object is a small program with its own private database that only one copy of ever runs. That is our kernel. An appliance's tables live in the room's own database, under its own name. A Dynamic Worker is code loaded at run time into a sandbox that can reach only what it is handed. That is an appliance.</p>
 
-<p>Rule two matters here. Recent work in workerd is aimed at running Durable Objects across your own machines. We read those changes with great interest and have not yet tested them. Our first job is to find out which of the pieces above truly run off Cloudflare's network. If cloning and loading do not, the design has no floor and we will say so.</p>
+<p>Rule two matters here. workerd's first self-hosted release (2026-12-03) runs these pieces on your own machines, experimentally. Neither it nor Cloudflare can copy a Durable Object's data, so a candidate's copy is a branch of the room's database, made with Doltlite, a version of SQLite with branches. We have tested that once, and not yet on Cloudflare.</p>
 
 <h2>How we will find out if we are wrong</h2>
 
 <p>We are building this in an order where each step can stop the project.</p>
 
 <div class="steps">
-  <div><b>01</b><span>Test the building blocks on a machine we control.<em>Stops if cloning or sandboxed loading only exist on someone else's network.</em></span></div>
+  <div><b>01</b><span>Test the building blocks on Cloudflare, including the room's database with branches at a realistic size.<em>Stops if that database cannot hold a room there.</em></span></div>
   <div><b>02</b><span>Build the smallest room, with the agents switched off.<em>Stops if the kernel cannot stay inside its line budget.</em></span></div>
   <div><b>03</b><span>Hold the first election on one real request, judged by its difference from the running version over real history.<em>Stops if replay cannot be made exact, which a do-nothing candidate shows on every run. The five steps listed under “What we have not shown” follow from here.</em></span></div>
   <div><b>04</b><span>Run the new room against an existing business system's entire history.<em>Stops if the count of differing invoices does not reach zero. It needs a record of what came in, so a recorder goes into the existing system first.</em></span></div>
@@ -680,7 +680,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 
 <p>The order in which we spend effort on checking, impossible first and a person's question last, is adapted from a talk by Lauren Tan. Comparing two versions of a program by what they do goes back to research from 1994.</p>
 
-<p>What we believe we are adding is the gate: candidates on cloned data, elections in place of deployments, and a way of judging a change by the sentence that describes its difference from today.</p>
+<p>What we believe we are adding is the gate: candidates on branches of the room's data, elections in place of deployments, and a way of judging a change by the sentence that describes its difference from today.</p>
 
 <h2>An invitation</h2>
 

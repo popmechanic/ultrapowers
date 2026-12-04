@@ -175,6 +175,40 @@ building on Cloudflare OS; a user's own fork of an app merging back.
 - Whether a subscription can pay for a model call made on behalf of an agent whose mind is in a cell.
 - Cold-start and memory figures on a machine an owner would hold.
 
+## 9. Later readings, 2026-12-03 and 2026-12-04
+
+Added after the sitting. Each was read once on the date given.
+
+**The first self-hosted workerd release (2026-12-03).** Cloudflare's changelog entry and workerd.dev's
+overview, guarantees, limitations, Cloudflare compatibility, Durable Objects, facets and Dynamic Workers
+pages.
+
+- workerd runs Workers and Durable Objects from a `wrangler.json` on your own machines. Several instances
+  pointed at one bucket (S3 with conditional writes, R2, or `gs://`) form a cluster, behind
+  `--experimental`, under Apache-2.0.
+- Each object has one leader, chosen by a conditional write with a fencing epoch; leases last 20 s. A write
+  is acknowledged only after the bucket holds it, about half a second per write in their test.
+- The bucket holds Cap'n Proto frames of SQLite pages per object, compacted per epoch; older epochs are
+  deleted after a takeover. One instance alone keeps plain SQLite files on disk.
+- Facets are supported, in a cluster too. "A root transaction does not include the writes of a facet."
+  Dynamic Workers and Python Workers run, experimentally; a Worker Loader class is configured only from
+  `config.capnp`.
+- Not supported: Workers AI, Vectorize, Browser Rendering, Containers, Workers for Platforms and others.
+  Clusters are "meant to run a single application whose code you trust" and are not for production.
+- No clone or fork of an object's storage exists on workerd, and none was found in Cloudflare's storage
+  API. workerd has no point-in-time recovery.
+
+**A correction (2026-12-04).** "No point-in-time recovery" is true of workerd, not of Cloudflare.
+Cloudflare's SQLite-backed Durable Objects offer bookmarks within the last 30 days
+(`getBookmarkForTime()`, `getCurrentBookmark()`), and `onNextSessionRestoreBookmark()` restores the
+whole database of the same object on its next start. Nothing says a bookmark can be applied to another
+object, so it rewinds a room but never copies one. It does not run in local development.
+
+**What followed.** The operator made self-hosting no longer a design gate (2026-12-03). A spike ran
+Doltlite 0.51.18 inside a Durable Object on local workerd (2026-12-04, n=1), and TinyBase 10.1's
+authorized sync was checked against its source and a local test (2026-12-04, n=1). The sketch's §15
+records what each changed.
+
 ## Sources
 
 - https://github.com/cloudflare/workerd/releases
@@ -190,3 +224,12 @@ building on Cloudflare OS; a user's own fork of an app merging back.
 - https://jeremymorrell.dev/blog/extensible-software-in-the-age-of-llms/
 - https://jeremymorrell.dev/blog/working-with-dynamic-workers/
 - https://www.inkandswitch.com/essay/malleable-software/
+- https://developers.cloudflare.com/changelog/post/2026-12-03-workerd-self-hosted-durable-objects/
+- https://workerd.dev/docs/guarantees/
+- https://workerd.dev/docs/limitations/
+- https://workerd.dev/docs/cloudflare-compat/
+- https://workerd.dev/docs/services/durable-objects/index.md
+- https://workerd.dev/docs/services/durable-object-facets/index.md
+- https://workerd.dev/docs/services/dynamic-workers/index.md
+- https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/
+- https://dolthub.com/blog/2026-08-31-doltlite-beta
