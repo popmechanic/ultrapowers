@@ -75,6 +75,8 @@ the engine's exit code is the merge decision.
 - `docs/adr/` — architecture decision records: the non-obvious decisions comments used to carry.
 - `docs/sketches/` — tracked design sketches and their research trails, `YYYY-MM-DD-<topic>`. Public, so
   they name no client and no person; a private original stays under `docs/superpowers/specs/`.
+  For room work (map #1620), `2026-12-02-the-room-and-the-gate.md` is the source of truth; read it, and
+  the verification sketch it points to, before designing anything for a room.
 
 ## Doctrine
 
