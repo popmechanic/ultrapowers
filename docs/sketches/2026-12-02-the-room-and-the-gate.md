@@ -10,6 +10,10 @@ the engagement and its people are not named.
 change is judged. §14 lists every revision. Where that note marks a position as not adjudicated, this sketch
 says so too and keeps its own text.
 
+**Revised 2026-12-04** after the operator's decisions on ownership and platform, a reading of the first
+self-hosted workerd release, a spike of Doltlite inside a Durable Object, and a check of TinyBase 10.1's
+authorized sync. §15 lists every revision.
+
 Nothing here is an implementation plan. No tool is chosen for good. Every fact read during the sitting carries
 its date in §13, and every fact not yet tested is listed there as unverified.
 
@@ -33,11 +37,14 @@ Production is one candidate among many. Shipping is choosing.
 Ten rules. Everything later in the sketch is derived from them, and a design that breaks one is wrong however
 clean it reads.
 
-1. **The owner's account, the owner's data.** The room runs on an account or a machine the owner holds. Its
-   data is ordinary SQL tables that any SQLite tool can open. The operator never hosts rooms.
-2. **The room uses only what self-hosted workerd can run.** Durable Objects, facets, Dynamic Workers, SQLite,
-   object storage, queues, cron. Anything that exists only on Cloudflare's network belongs to the factory
-   (§7), never to the room.
+1. **The developer's code, the business's data.** The kernel's code belongs to the developer who ships it.
+   The data always belongs to the business, whoever wrote the code that holds it. The room runs on an
+   account or a machine the owner holds. Its data is ordinary SQL tables, and the business can take them
+   away at any time as a plain SQLite file that any SQLite tool opens. The operator never hosts rooms.
+2. **Build on what Cloudflare runs.** Durable Objects, facets, Dynamic Workers, SQLite, alarms. Self-hosted
+   workerd is expected to follow, so running there is not a design gate (operator, 2026-12-03). The room
+   keeps its platform list short all the same, because every product on it is one more thing an owner's
+   account must hold.
 3. **One person can read the whole kernel.** The kernel has a line budget, reported on every change. The first
    budget is two thousand lines (a target, not a measurement).
 4. **The room works with every agent switched off.** Frozen but functional. Agents make the room malleable;
@@ -70,7 +77,7 @@ Two custody zones, and one rule between them:
 | | The room | The factory |
 |---|---|---|
 | Whose account | The owner's | The operator's |
-| What it may use | Only what self-hosted workerd runs | Anything |
+| What it may use | A short list of what Cloudflare runs (rule 2) | Anything |
 | Who pays for inference | The owner | The operator |
 | What crosses the line | Releases come in as proposals. Nothing but metadata goes out. | |
 
@@ -105,8 +112,9 @@ the gate rests, depends on this.
 could be handled in the gap. So every slow thing is two events: a request recorded going out, and the result
 arriving later with its own number.
 
-Whether the platform gives one order across the supervisor and its facets, or the sequencer is ours to build,
-is not known (#1621).
+The sequencer is ours to build. workerd's facet documentation says "a root transaction does not include the
+writes of a facet" (read 2026-12-03), so the platform gives no single order across the supervisor and its
+facets.
 
 ### 4b. What the kernel contains
 
@@ -184,7 +192,7 @@ seconds. And a view's worst case is more than a bad layout unless its pieces can
 is why pieces are built once by the operator and report their own state.
 
 The first owner's own instinct, one small Flask app per concept, is honoured by the appliance row. Python Workers run
-Flask on Cloudflare (read 2026-09-02); whether self-hosted workerd does is unverified.
+Flask on Cloudflare (read 2026-09-02), which is enough under rule 2.
 
 ### 4e. The router
 
@@ -210,6 +218,53 @@ walk away with.
 It is the single author of every owner-scale change, which is how a room stays coherent across a year of
 elections.
 
+### 4g. Clients: sync, seats and stores
+
+A page reads the room through a TinyBase store kept in sync over a WebSocket with a server-side store in the
+room (TinyBase 10.1, `WsServerDurableObject`). The page reads with ordinary hooks and needs no fetch code. It
+changes nothing directly: it asks. One rule makes the sync safe for a ledger: **no two writers ever own the
+same cell.**
+
+- **Stores split by audience.** A room holds several stores, one per audience, such as the owner, the
+  bookkeeper and the public page. A store's reader can read all of it, so what an audience may not see lives
+  in a store it cannot join.
+- **Three coarse roles.** Each seat, or a role that seats share, holds read, read-write or admin on each store
+  (data) and on each appliance (code), in the manner of a shared document. Admin on code is the right to ask
+  for and elect changes to it. The roles decide which capability object a seat receives (§4a); TinyBase's
+  `authorize` admits a socket to a store and marks a reader read-only.
+- **Inbox tables and state tables.** A browser may only add a new row, whole, to an inbox table. Only the
+  room writes state tables. The room takes each inbox row as a typed request: it numbers it, checks the
+  always-true sentences, writes the ledger and the Doltlite tables, then updates the state tables, or refuses
+  with a reason. TinyBase's `canWriteCell` enforces the split: it refuses any write to a state table and any
+  write to an inbox row that already exists. A refused write is undone in that browser alone.
+- **The election number is in the sync path.** At an election or an undo the path changes, and the page drops
+  its copy and loads the new one. A browser never holds anything the room has not accepted, so nothing is lost.
+
+The room owes four duties that TinyBase does not do for it:
+
+1. **A request is written whole, in one change.** A row whose cells arrive in two changes is cut in half.
+2. **An inbox row id is used once.** A consumed id sent again with a fresh stamp is accepted as new, so the
+   room skips ids already in the ledger.
+3. **At an election the room closes the old path's sockets.** `authorize` runs only when a socket joins.
+4. **Each election starts a fresh inbox.** A deleted row leaves a stamp in the store for good, so a new path
+   is also the cleanup.
+
+What this costs users:
+
+| What a user does | Cost |
+|---|---|
+| Fill a form, place an order, record a payment, tick a shared checklist | None. One request per action. |
+| A quick inline edit, or drag to reorder | The saved value arrives after the room answers. The page shows the user's own pending request meanwhile, because their inbox row reaches their store at once. |
+| Two people change the same price at once | The room decides, not a clock. A request says which version it saw, so the room can refuse a stale overwrite. |
+| Save on every keystroke | Floods the ledger. Pages save when a field is left. |
+| Several people typing in one paragraph live | Not possible. A document that needs it would get its own text store outside the ledger. |
+| Work offline | Requests wait and land later, and may be refused with a reason. Nothing unaccepted shows as saved. |
+
+Checked on 2026-12-04 against TinyBase 10.1.0's source and a local test with two writers and a reader on
+`createWsServer` (n=1 run). The Durable Object server calls the same check code and was not run. How long a
+request takes on Cloudflare is not measured. Whether a facet can carry a sync socket through its root is not
+known, so stores are reached through the supervisor.
+
 ---
 
 ## 5. The gate
@@ -223,9 +278,34 @@ its prior art and its order of proof. §5c below is a summary of it.
 
 ### 5a. A candidate
 
-A candidate is a copy of the room: the changed code, plus a clone of the data. Its copy holds no credential
+A candidate is a copy of the room: the changed code, plus a copy of the data. Its copy holds no credential
 at all, so withholding outside acts is not a switch that can be left in the wrong position. A candidate can
 read everything and say nothing.
+
+**The leading way to copy the data is a Doltlite branch.** Neither Cloudflare nor workerd can clone a Durable
+Object's storage (read 2026-12-03 and 2026-12-04). So the room's business tables live in
+[Doltlite](https://dolthub.com/blog/2026-08-31-doltlite-beta), DoltHub's fork of SQLite with git-style
+branches, diffs and merges, and `main` is production. A candidate is a branch off `main`. Its code, a Dynamic
+Worker with no credential, is handed a stub bound to that branch: it reads everything and writes only its
+branch. The isolation is a capability, not a copy. The supervisor's own bookkeeping (the sequencer, alarms,
+the Broker's queue) can stay in native SQLite beside it.
+
+A spike on 2026-12-04 (n=1, local workerd, one instance, not Cloudflare) ran DoltHub's WebAssembly build
+0.51.18 inside a Durable Object, with the database file stored in the object's own SQLite. On a
+20,000-row table:
+
+- a new branch cost about 4 KB, and about 33 KB after a three-row change;
+- merging two candidates into `main` took 296 ms;
+- edits to different cells of one row merged cleanly, and edits to the same cell came back as conflict rows
+  to resolve, not as a failed merge;
+- branches and history survived a restart of workerd.
+
+The risks are real. The room's engine becomes a fork of SQLite that DoltHub calls beta, with about 50,000 new
+lines of C and a storage format stable only since 0.50. It runs through an unofficial build: Workers will not
+compile WebAssembly at run time, so one line of SQLite's JavaScript glue was patched and 11 small modules
+precompiled. It has never run on Cloudflare, and memory and speed at real sizes are unknown. Tables must have
+a primary key to be versioned. Stock SQLite tools cannot open a Doltlite file, so rule 1's plain SQLite file
+is an export of `main`. The next step (#1625) deploys the same object to Cloudflare with a million rows.
 
 ### 5b. The claim
 
@@ -269,7 +349,8 @@ largest unknown (#1630).
 ### 5d. Two checks that forks make possible
 
 - **The undo check.** Run the migration forward, run the checks, run it backward, and compare with the
-  original. "This can be undone" becomes a computed fact.
+  original. "This can be undone" becomes a computed fact. On Doltlite the comparison is two root hashes
+  (`dolt_hashof_db`), since identical rows give identical hashes (documented, not yet run by us).
 - **The uninstall check.** Install the appliance, remove it, and compare. An appliance that leaves anything
   behind is not eligible.
 
@@ -284,6 +365,13 @@ The owner picks. The fork was the rehearsal: the elected change is then applied 
 step is held for a set window. Before the pick, the receipt states what un-electing would cost, including any
 outside act that could only be compensated and any that could not be undone at all. It also lists any new
 power the change asks for: a permission, a schedule, a kind of outside act.
+
+On Doltlite, election is a catch-up merge then a fast-forward: `main` is merged into the candidate, because
+production moved while it was judged, the difference is checked again, and `main` moves to the candidate. A
+clean cell-level merge is not proof the result is right, which is why the difference is re-checked. There are
+two ways back. The previous commit stays in the history, so un-electing is a revert of the merge or a reset of
+`main`. Cloudflare's point-in-time restore can also rewind the whole room within 30 days; it only rewinds the
+same object, so it serves undo but never makes a copy.
 
 **The held emission.** After the pick, the previous version keeps running, silently, on every live event. A
 difference the signed sentence predicts is expected. Any other difference holds the outside act at the Broker
@@ -370,7 +458,9 @@ small tools, each with its own store. Three things follow.
 | Morrell | Object capabilities, no ambient authority, the harness around untrusted code |
 | Cloudflare OS | The supervisor-and-facets layout, the lifecycle of an outside act, release lineage, role-shaped seats, metadata-only operator access |
 | Pi Durable | An agent that commits before it shows, and resumes mid-turn |
-| The platform | Facets, cloning, Dynamic Workers, interception of outbound traffic |
+| The platform | Facets, Dynamic Workers, interception of outbound traffic, point-in-time restore |
+| Doltlite | Branches, diffs and cell-level merges of rows, as the candidate's copy of the data |
+| TinyBase | Synced client stores, with authorization per store and per cell |
 
 What we refuse, and why:
 
@@ -387,15 +477,17 @@ What we refuse, and why:
 
 A sequence of things to prove, each with the result that would stop it. It is not a schedule.
 
-1. **Read the ground.** On self-hosted workerd: a facet, a clone of a facet, a Dynamic Worker with no network,
-   a Python Worker. On the inference route: one agent turn billed to a subscription from inside a cell's
-   reach. *Stops if* cloning or loading does not exist off Cloudflare's network, because rule 2 then has no
-   floor.
+1. **Read the ground.** On Cloudflare: a facet, a Dynamic Worker with no network, a Python Worker, and
+   Doltlite inside a Durable Object at a realistic size (#1625). On the inference route: one agent turn billed
+   to a subscription from inside a cell's reach. The earlier stop condition, that loading might exist only on
+   Cloudflare's network, is retired with rule 2's old wording (2026-12-04). *Stops if* Doltlite cannot hold a
+   room on Cloudflare: the object runs out of memory, merging a `main` that moved takes more than a few
+   seconds, or Cloudflare refuses the bundle. Candidates would then need another way to copy data.
 2. **The smallest room.** A supervisor, a ledger, one knob, one appliance, one stubbed gatekeeper, two seats,
    and every agent switched off. *Stops if* the kernel cannot stay inside its line budget while doing only
    this.
-3. **The first election.** One real ask from the owner's request log, as a candidate on cloned data, judged by
-   its difference from the running version over the ledger (#1625). *Stops if* replay cannot be made
+3. **The first election.** One real ask from the owner's request log, as a candidate on a branch of the
+   data, judged by its difference from the running version over the ledger (#1625). *Stops if* replay cannot be made
    deterministic for the money paths, which a do-nothing candidate shows at every run. The verification note
    splits what follows into four steps of its own: fit one sentence (#1627), force a deciding case (#1628),
    hold one emission (#1629), and have a person who does not program read the result (#1630).
@@ -429,12 +521,15 @@ A sequence of things to prove, each with the result that would stop it. It is no
    authors.
 2. Whether a subscription can pay for a standing agent's inference, and what the fallback costs if it cannot.
 3. How long the backward step of an election is held, and who may shorten it.
-4. How candidates' copies of customer data are bounded, expired and counted.
+4. How candidates' copies of customer data are bounded, expired and counted. On Doltlite a branch is counted
+   by its own diff (`dolt_diff_stat`) and expired by deleting it and running `dolt_gc()`; how long a losing
+   branch is kept is still open.
 5. Where the owner's agent package lives when the room sleeps.
 6. Whether Cloudflare OS's gatekeeper kit can be used on its own, saving us the connectors.
 7. What the room is called by the people who use it, and what the gate is called once it is no longer a plugin.
 8. The licence.
-9. Whether the platform gives one order of events across the supervisor and its facets (#1621).
+9. ~~Whether the platform gives one order of events across the supervisor and its facets (#1621).~~ Settled
+   2026-12-03: it does not, so the sequencer is ours (§4a).
 10. Whether the money spine of a business with deposits, credits, returns and drop shipping fits the kernel's
     line budget (#1624).
 11. How long the previous version is kept running after an election.
@@ -461,17 +556,29 @@ Read during the sitting (each once, on the date given, none tested by us unless 
 - cloudflare/cloudflare-os at its head on 2026-12-02, through three readers who skimmed the largest files.
 - The Cordis paper (arXiv 2608.25512v1), sections 1–3 in part and 5–6 in full.
 - Morrell's two essays (2026-08-18).
+- The first self-hosted workerd release: Cloudflare's changelog entry and workerd.dev's guarantees,
+  limitations, Durable Objects, facets and Dynamic Workers pages (2026-12-03).
+- Cloudflare's SQLite storage API and its point-in-time restore, DoltHub's Doltlite posts, and our own spike
+  of Doltlite 0.51.18 inside a Durable Object on local workerd (2026-12-04, n=1).
+- TinyBase 10.1.0's source and release notes, and our own test of its authorized sync (2026-12-04, n=1).
+
+Settled by the 2026-12-03 release (read, not tested):
+
+- **What the workerd release contains.** Workers and Durable Objects on your own machines from a
+  `wrangler.json`, clustered over one bucket behind `--experimental`, under Apache-2.0.
+- **Loading.** Facets are supported; Dynamic Workers run, experimentally, loaded only from `config.capnp`.
+- **Cloning.** No clone or fork of a Durable Object's storage exists, on workerd or on Cloudflare. The
+  Cloudflare OS reading above was wrong on this point. Candidates copy data with Doltlite branches (§5a).
+- **Python Workers** run on self-hosted workerd, experimentally, with no flag.
+- **One order of events.** A facet's writes are outside its root's transaction, so the sequencer is ours (§4a).
 
 Not yet known:
 
-- What tomorrow's workerd release contains.
-- Whether `ctx.facets.clone()` and the Worker Loader exist on self-hosted workerd. A second reading on
-  2026-12-03 found nothing published by Cloudflare on forking a Durable Object's storage, which disagrees
-  with the reading of Cloudflare OS above.
-- Whether Python Workers run on self-hosted workerd.
 - Whether a subscription-billed model call can be made on behalf of an agent whose mind is in a cell.
 - The current contents of the first owner's request log.
 - Cold-start and memory figures for any of this on a machine the owner would actually hold.
+- Whether Doltlite runs on Cloudflare, and its memory, merge time and `dolt_gc()` pause at a realistic size.
+- How long a client request takes from inbox row to state on Cloudflare (§4g).
 
 ---
 
@@ -499,6 +606,29 @@ Made to agree with `2026-12-03-verification.md`. The original is commit `75a06df
 
 Not changed: the ten rules apart from the clause on rule 10, the Broker's lifecycle, the factory, and the
 positions on Cloudflare OS, the shared-text merge and building for the first engagement.
+
+---
+
+## 15. Revised 2026-12-04
+
+From the operator's decisions of 2026-12-03 and 2026-12-04, the workerd release read on 2026-12-03, the
+Doltlite spike (#1625) and the TinyBase check, each of 2026-12-04.
+
+| Where | What changed |
+|---|---|
+| §2, rule 1 | The developer owns the kernel's code; the business always owns its data, and can take it as a plain SQLite file |
+| §2, rule 2 | Build on what Cloudflare runs; self-hosting is expected to follow and is not a design gate |
+| §3 | The room's platform list follows rule 2 |
+| §4a | The sequencer is ours: facet writes are outside the root's transaction |
+| §4g | New: client sync with TinyBase, stores split by audience, read, read-write and admin roles, inbox and state tables, the election number in the sync path, the room's four duties, and the cost to users |
+| §5a | Doltlite branches are the leading way to copy a candidate's data, with the spike's results and its risks |
+| §5d, §5e | The undo check by root hash; election as a catch-up merge and fast-forward; undo by revert or by Cloudflare's point-in-time restore |
+| §9 | Cloning removed from what the platform gives; Doltlite and TinyBase added |
+| §10, step 1 | Read on Cloudflare; the "loading exists only on Cloudflare" stop is retired, and Doltlite at size is the new stop |
+| §12 | Question 4 partly answered; question 9 settled |
+| §13 | Three readings added; five unknowns settled by the 2026-12-03 release; two new unknowns |
+
+Not changed: the ledger, the Broker, judgment by difference, the factory, and the order of proof after step 1.
 
 ---
 
