@@ -14,6 +14,9 @@ says so too and keeps its own text.
 self-hosted workerd release, a spike of Doltlite inside a Durable Object, and a check of TinyBase 10.1's
 authorized sync. §15 lists every revision.
 
+**Revised 2026-12-06** after the operator asked what fits in a room beyond a small business, and whether
+views can span rooms. §16 lists every revision.
+
 Nothing here is an implementation plan. No tool is chosen for good. Every fact read during the sitting carries
 its date in §13, and every fact not yet tested is listed there as unverified.
 
@@ -29,6 +32,9 @@ running today, over the business's own history, and then **elected** by the owne
 is what ultrapowers becomes.
 
 Production is one candidate among many. Shipping is choosing.
+
+A business is the first room, not the definition of one. §4h says what a room is and what crosses between
+rooms.
 
 ---
 
@@ -270,6 +276,69 @@ Checked on 2026-12-04 against TinyBase 10.1.0's source and a local test with two
 `createWsServer` (n=1 run). The Durable Object server calls the same check code and was not run. How long a
 request takes on Cloudflare is not measured. Whether a facet can carry a sync socket through its root is not
 known, so stores are reached through the supervisor.
+
+### 4h. What a room is, and what crosses between rooms
+
+**No transaction spans rooms. Messages, references and reads do.** A room is one electorate, one ordered
+history and one set of always-true sentences. A business is one example. So are a person, a household, a
+team, a match, a study, a classroom and a contract. Cloudflare calls the unit of a Durable Object its atom:
+"the largest unit you need to update atomically, and the smallest unit you can serve on its own" (read
+2026-12-06).
+
+A thing is one room if it answers yes to five questions:
+
+1. **One electorate.** One party decides how its rules change.
+2. **One truth at every instant.** Its facts must agree at every moment, such as seats sold never exceeding
+   seats.
+3. **One writer's pace.** Its writes fit one single-threaded writer. Cloudflare's soft limit is 1,000
+   requests a second per object, and about 200 at 5 ms a call; a room's own figure, with the ledger and
+   Doltlite, is not measured.
+4. **One box.** It fits 10 GB of SQLite, with large files in R2.
+5. **Stands alone.** It keeps working when its neighbours are down.
+
+What fails a question has a known remedy:
+
+| Fails | Shape | Remedy |
+|---|---|---|
+| One electorate | A truth two parties own: a trade, a shared ledger | A treaty room both elect, or a saga between their rooms |
+| One truth | Facts that need only agree in time | Rooms that message each other |
+| One writer's pace | Too hot: a flash sale, a fast game, telemetry | Shard by a stable key, or keep the stream outside the ledger |
+| One box | Too big: an archive, media, years of readings | Bytes in R2, history in an analytics store, the working set in the room |
+| Stands alone | A question over everyone: search, totals, feeds | An index fed by rooms, never a room that wakes all the others |
+
+**Six patterns make many-room apps.**
+
+1. **A room per person, plus shared rooms.** What is mine lives in my room. A shared room holds what we
+   agreed and refers to my things. A page syncs one store per room it belongs to.
+2. **A directory room.** It knows which rooms exist and who belongs to each, and it is never on the hot
+   path.
+3. **Messages between rooms.** A message out is an outside act: proposed, recorded in the sender's ledger,
+   and applied through a gatekeeper (§4c). A message in is an inbox request, numbered in the receiver's own
+   ledger or refused with a reason (§4g). Delivery is at least once, so the receiver skips ids it has seen.
+4. **Sagas.** A process across rooms runs as steps, each with its undo: the Broker's lifecycle pointed at a
+   neighbour. A coordinator room or a Cloudflare Workflow drives it.
+5. **Treaty rooms.** A fact two parties must hold lives in a small room whose rules change only when every
+   party elects the change.
+6. **Projections.** A room publishes a chosen slice of its events, stamped with its ledger and election
+   numbers, to an index: another room, D1, or an analytics store.
+
+**Replay still holds.** Because a neighbour's message enters through the inbox and is recorded in the
+ledger, a room replays from its own ledger alone. Because a message out is an outside act, the held emission
+(§5e) catches a candidate that would send a neighbour something different.
+
+**Views across rooms.** A view asks each room at read time (fresh, but it wakes every room), reads an index
+fed by projections (fast, but the index holds a copy), or sends a small query with no network to each room
+and gets back only the answer (the data stays home). None sees one instant across rooms. Each part of a view
+can say which ledger number and election it was read at.
+
+**Rooms on other accounts.** Workers RPC and bindings reach only Workers on the same Cloudflare account
+(read 2026-12-06). A room on its owner's own account is reached over HTTPS or a WebSocket with a credential
+the owner grants. Cap'n Web, Cloudflare's open-source RPC library, passes capabilities across that line, so
+a room can grant a view a stub it can later revoke.
+
+**What many rooms cost.** Each room elects its own code, so two rooms that talk may run different versions.
+Their messages are contracts, versioned like a public interface, and a change to one is the only change the
+gate must judge across rooms (§12).
 
 ---
 
@@ -545,6 +614,9 @@ A sequence of things to prove, each with the result that would stop it. It is no
 10. Whether the money spine of a business with deposits, credits, returns and drop shipping fits the kernel's
     line budget (#1624).
 11. How long the previous version is kept running after an election.
+12. Who may elect a treaty room's changes, and what happens when its parties disagree (§4h).
+13. How the gate judges a change to a contract between rooms, when each room elects on its own (§4h).
+14. How a projection is revoked: what an index must delete when a room withdraws a grant (§4h).
 
 On question 7: **Showtime** is the working name for the pattern as a whole (operator's pick, 2026-12-03),
 with a draft theater vocabulary in the verification note's appendix. Nothing is renamed.
@@ -573,6 +645,9 @@ Read during the sitting (each once, on the date given, none tested by us unless 
 - Cloudflare's SQLite storage API and its point-in-time restore, DoltHub's Doltlite posts, and our own spike
   of Doltlite 0.51.18 inside a Durable Object on local workerd (2026-12-04, n=1).
 - TinyBase 10.1.0's source and release notes, and our own test of its authorized sync (2026-12-04, n=1).
+- Cloudflare's Durable Objects limits and architecture guidance, Workers RPC, D1 limits, Workflows,
+  Dynamic Workers, Workers for Platforms and Basin pages, Cap'n Web's repository, and workerd.dev's
+  limitations and compatibility pages (2026-12-06).
 
 Settled by the 2026-12-03 release (read, not tested):
 
@@ -592,6 +667,8 @@ Not yet known:
 - Whether Doltlite runs on Cloudflare, and its memory, merge time and `dolt_gc()` pause at a realistic size.
 - How long a client request takes from inbox row to state on Cloudflare (§4g).
 - Memory for Doltlite and the room's synced stores together in one supervisor.
+- How many writes a second one room takes with the ledger and Doltlite (§4h).
+- How long a message takes from one room's ledger to another's on Cloudflare (§4h).
 
 ---
 
@@ -645,6 +722,21 @@ Doltlite spike (#1625) and the TinyBase check, each of 2026-12-04.
 
 Not changed: the ledger's rules, the Broker, judgment by difference, the factory's shape, and the order of
 proof after step 1.
+
+## 16. Revised 2026-12-06
+
+From the operator's question of 2026-12-06: what fits in a room beyond a small business, and whether views
+can span rooms. Written up first as a separate note, then adopted by the operator's pick the same day.
+
+| Where | What changed |
+|---|---|
+| §1 | A business is the first room, not the definition of one |
+| §4h | New: no transaction spans rooms, while messages, references and reads do. Five questions for what is one room, remedies for what fails them, six many-room patterns (treaty rooms among them), why replay still holds, views across rooms, rooms on other accounts, and the cost of versioned contracts between rooms |
+| §12 | Questions 12 to 14 added: treaty rooms, contracts between rooms, revoking a projection |
+| §13 | One reading added; two unknowns added |
+
+Not changed: the kernel's seven parts. A neighbouring room is reached through the Broker and the inbox the
+kernel already has.
 
 ---
 
