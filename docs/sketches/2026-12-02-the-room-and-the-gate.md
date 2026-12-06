@@ -17,6 +17,10 @@ authorized sync. §15 lists every revision.
 **Revised 2026-12-06** after the operator asked what fits in a room beyond a small business, and whether
 views can span rooms. §16 lists every revision.
 
+**Revised again 2026-12-06** after a review for internal consistency before the first build. §17 lists every
+revision. The HTML page beside this file predates §4g, §4h and these revisions; this markdown is the source of
+truth.
+
 Nothing here is an implementation plan. No tool is chosen for good. Every fact read during the sitting carries
 its date in §13, and every fact not yet tested is listed there as unverified.
 
@@ -52,7 +56,8 @@ clean it reads.
    keeps its platform list short all the same, because every product on it is one more thing an owner's
    account must hold.
 3. **One person can read the whole kernel.** The kernel has a line budget, reported on every change. The first
-   budget is two thousand lines (a target, not a measurement).
+   budget is two thousand lines (a target, not a measurement). It counts the room's own source, not vendored
+   packages and not tests.
 4. **The room works with every agent switched off.** Frozen but functional. Agents make the room malleable;
    they are never what makes it run.
 5. **Money never moves on a model's discretion.** Money paths are code, deterministic, and replayable.
@@ -77,6 +82,9 @@ clean it reads.
 | Operator | The developer, later certified successors | Embeds, ships kernel releases, holds the maintenance relationship. |
 | Standing author | An agent that lives in the room | Owns coherence. Writes every owner-scale change. Wakes when something breaks. |
 | Builders | Agents in the factory | Build kernel releases and large first builds for the operator. |
+
+The owner and the bookkeeper are the first engagement's seats. In any other room the seats are whatever roles
+hold read, read-write or admin on its stores and appliances (§4g).
 
 Two custody zones, and one rule between them:
 
@@ -135,7 +143,8 @@ Seven things, and nothing else.
    always-true sentences, such as "the books balance", is checked inside each write, and a write that would
    break one is refused. Each sentence carries a list of standing exceptions that may only shrink, because
    real books arrive with open mismatches. A request is numbered when the room takes it; the clock a browser
-   stamped on it is ignored (§4g).
+   stamped on it is ignored (§4g). Every request taken gets a number, accepted or refused, and a refusal is
+   recorded with its reason, so a replay reproduces refusals too.
 2. **The knob store.** Every business rule is a triple: value, effective-from, set-by. The kernel ships the
    validators and the owner supplies the values. A validator may be narrowed by the operator and is never
    widened silently.
@@ -145,7 +154,12 @@ Seven things, and nothing else.
 5. **The registry and loader.** Which appliances exist, at which version, with which grants.
 6. **The election table.** Which candidate is production, which came before, and what each election's inverse
    is.
-7. **The seats.**
+7. **The seats.** This includes how seats reach the room: the sync server and the inbox consumer (§4g) and the
+   public edge (§4c).
+
+**Where the truth is.** Three places hold state, and only one is true. The ledger is the record of what came
+in. Doltlite's `main` (§5a) is the truth about the business. A TinyBase state table (§4g) is a projection of
+`main`, rebuilt from it after a crash or an election, and never read back as a source.
 
 ### 4c. The Broker
 
@@ -188,7 +202,7 @@ more, never by learning more.
 |---|---|---|---|
 | A rule changed | A dated knob value | The validator | Wrong math from the cutoff forward, undone by re-dating |
 | Something shown | A view generated from a fixed catalog of pieces, with no network | The owner's eye | A bad layout |
-| A new tool | An appliance: a Dynamic Worker with its own facet and granted capabilities | The gate | Its own mess, which is removed whole |
+| A new tool | An appliance: a Dynamic Worker with its own tables in the room's Doltlite file and granted capabilities | The gate | Its own mess, which is removed whole |
 | A new lane, stage or shape of data | A migration with a forward step and a backward step | The gate, including the undo check | A reshaped board, reversible within a window |
 | A wall moved | Nothing. An issue for the operator, with a date. | The operator, in the factory | None |
 
@@ -364,8 +378,8 @@ branches, diffs and merges, and `main` is production. A candidate is a branch of
 Worker with no credential, is handed a stub bound to that branch: it reads everything and writes only its
 branch. The isolation is a capability, not a copy. The ledger and the supervisor's own bookkeeping (the
 sequencer, alarms, the Broker's queue) stay in native SQLite beside it, so no branch operation touches them.
-`main` is committed at every ledger checkpoint, at least daily, so a replay of any window starts from a
-commit (a design inference, not tested).
+`main` is committed at every ledger checkpoint, at least daily, and each commit names the last ledger number
+it reflects, so a replay of any window starts from a commit (a design inference, not tested).
 
 A spike on 2026-12-04 (n=1, local workerd, one instance, not Cloudflare) ran DoltHub's WebAssembly build
 0.51.18 inside a Durable Object, with the database file stored in the object's own SQLite. On a
@@ -382,7 +396,7 @@ lines of C and a storage format stable only since 0.50. It runs through an unoff
 compile WebAssembly at run time, so one line of SQLite's JavaScript glue was patched and 11 small modules
 precompiled. It has never run on Cloudflare, and memory and speed at real sizes are unknown. Tables must have
 a primary key to be versioned. Stock SQLite tools cannot open a Doltlite file, so rule 1's plain SQLite file
-is an export of `main`. The next step (#1625) deploys the same object to Cloudflare with a million rows.
+is an export of `main` together with the ledger, in one file. The next step (#1621) deploys the same object to Cloudflare with a million rows.
 
 ### 5b. The claim
 
@@ -395,6 +409,10 @@ one way, the owner also rules on a deciding case (§5c).
 The first draft had three judges: the claim's own probes, every earlier election's probes, and a shadow run.
 The first two are withdrawn. A probe checks one fact its author thought to check, and a standing set of them
 rots. The shadow run survives and becomes the centre.
+
+The three inventions below (the signed difference, the deciding case and the held emission, §5e) are the
+verification note's proposal and are not yet confirmed by the operator. The control and exact replay are the
+parts the first build relies on.
 
 **Production is the specification.** A room already holds one thing its owner trusts, the version running
 today. A change is described and judged as a difference from it, never against a written specification.
@@ -435,6 +453,9 @@ The verification note proposes two changes here, not adjudicated. Undo would be 
 hand-written backward step: un-electing returns to the earlier version and replays the events since, and the
 events the old version cannot accept are the stated cost. And uninstall would be checked after the appliance
 has been used, not only after it was installed.
+
+The first build takes the replay reading: un-electing is a revert commit (§5e) followed by replay, and no
+backward step is written by hand. Whether a migration that reshapes tables needs one stays open.
 
 ### 5e. Election
 
@@ -512,6 +533,10 @@ The clean-room rebuild does not replace the running systems. It runs for office 
   production and remains the rollback.
 - **Ultrapowers.** The gate is built by the current Flock, plan by plan. The first room the gate serves is
   the first engagement's. The current engine keeps running until the gate has carried one real election end to end.
+- **A test bench.** Steps 1 to 3 of §10 may first run on an app with no paying owner (operator, 2026-12-06: a
+  volunteer project with no users, ported to a new Worker beside the current one). It proves the room's
+  plumbing and exact replay, not the money path, so it is not the first room and does not count against the
+  thesis rule in §3.
 
 No migration day exists in this plan. There is an election, and the incumbent stays available.
 
@@ -559,7 +584,7 @@ What we refuse, and why:
 A sequence of things to prove, each with the result that would stop it. It is not a schedule.
 
 1. **Read the ground.** On Cloudflare: a facet, a Dynamic Worker with no network, a Python Worker, and
-   Doltlite inside a Durable Object at a realistic size (#1625). On the inference route: one agent turn billed
+   Doltlite inside a Durable Object at a realistic size (#1621). On the inference route: one agent turn billed
    to a subscription from inside a Durable Object. The earlier stop condition, that loading might exist only on
    Cloudflare's network, is retired with rule 2's old wording (2026-12-04). *Stops if* Doltlite cannot hold a
    room on Cloudflare: the object runs out of memory, merging a `main` that moved takes more than a few
@@ -571,7 +596,9 @@ A sequence of things to prove, each with the result that would stop it. It is no
    data, judged by its difference from the running version over the ledger (#1625). *Stops if* replay cannot be made
    deterministic for the money paths, which a do-nothing candidate shows at every run. The verification note
    splits what follows into four steps of its own: fit one sentence (#1627), force a deciding case (#1628),
-   hold one emission (#1629), and have a person who does not program read the result (#1630).
+   hold one emission (#1629), and have a person who does not program read the result (#1630). The note's
+   own order of proof (its §14) is the inside of this step and keeps this numbering: its first step, exact
+   replay with a do-nothing control, comes before any of the four.
 4. **The incumbent's shadow.** The new room against the current app's whole history. *Stops if* the count of
    differing invoices does not fall to zero. It needs a record of what came in, so a recorder goes into the
    current tools first.
@@ -737,6 +764,24 @@ can span rooms. Written up first as a separate note, then adopted by the operato
 
 Not changed: the kernel's seven parts. A neighbouring room is reached through the Broker and the inbox the
 kernel already has.
+
+## 17. Revised again 2026-12-06
+
+From a review for internal consistency before the first build (operator's pick, 2026-12-06). Nothing in the
+design changed; stale sentences were brought in line and eight unstated answers written down.
+
+| Where | What changed |
+|---|---|
+| Header | The HTML page is marked as behind; this markdown is the source of truth |
+| §2, rule 3 | The line budget counts the room's own source, not vendored packages or tests |
+| §3 | The owner and bookkeeper are the first engagement's instance of §4g's roles |
+| §4b | A refused request is numbered and recorded; item 7 includes the sync server, inbox consumer and edge; the ledger, Doltlite `main` and TinyBase state each have one stated role |
+| §4d | The appliance row says Doltlite tables, not a facet, agreeing with §4a |
+| §5a | Each commit names its ledger number; rule 1's export carries the ledger; the Cloudflare step is #1621, not #1625 |
+| §5c | The three inventions are marked as not yet confirmed |
+| §5d | The first build undoes by revert and replay, with no hand-written backward step |
+| §8 | A test bench may run steps 1 to 3 without becoming the first room |
+| §10 | Step 1 cites #1621; the verification note's order of proof sits inside step 3 |
 
 ---
 

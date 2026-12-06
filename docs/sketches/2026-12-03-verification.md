@@ -9,7 +9,8 @@ never put to the operator as a question.
 
 Nothing here is built or tested. Every outside fact was read once, on 2026-12-03, by a reader agent that
 fetched pages and returned summaries; none was checked at its source by us. §16 lists them. The map is
-#1620; the steps of §14 are filed as #1627 to #1630, with notes on #1621, #1624 and #1625.
+#1620; the steps of §14 are filed as #1627 to #1630, with notes on #1621, #1624 and #1625. §14's steps are
+the inside of step 3 of the Room and the Gate sketch's §10, which keeps the one numbering.
 
 ---
 
