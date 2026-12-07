@@ -26,7 +26,8 @@ checkout of `dd53be04`, from before the stories route was retired
    - `client/src/app.tsx` exporting `App`, a React component taking `{store}` and drawing the
      whole page from it;
    - a `dev` script in `package.json` that serves the page, and the sync it needs, on
-     `0.0.0.0` at the port in `PORT`.
+     `0.0.0.0` at the port in `PORT`: it builds the page into the Worker's `assets`
+     directory, then runs `workerd serve wrangler.json --experimental -s http=0.0.0.0:$PORT`.
 4. **Write the plan**, claims-v1, one task (the task shape is `SKILL.md`'s):
    - **Claim:** the operator's do-and-see sentence, confirmed with the three-sentence summary
      in one touch.
@@ -35,7 +36,9 @@ checkout of `dd53be04`, from before the stories route was retired
      *A person who has never seen the page should be able to use it without instructions:
      what is saved is always visible, and the next thing to do is obvious.*; the stack (Bun,
      TypeScript, React, one TinyBase `MergeableStore` synced over a `WsSynchronizer` to a
-     Durable Object with a SQLite persister; `celld` is on the sandbox's PATH); that the
+     Durable Object with a SQLite persister; `workerd`, the runtime Cloudflare deploys, is on
+     the sandbox's PATH and serves it, as `greenfield-stack.md` says under "Running it on the
+     sandbox"); that the
      repository starts empty and its layout beyond the three names is the builder's; the
      three names; and *You are the only author: how the page reads to a person, its order,
      its words and what it shows, is yours to design.*
@@ -50,8 +53,10 @@ checkout of `dd53be04`, from before the stories route was retired
    run, so it says built from then on: when a first build drafts and is planned again, run
    `built` with the new plan id (the old id moves to the plan's `history`) and keep following
    this recipe, whatever the route line says, until a first build has merged.
-7. **Launch held** (`--hold`) on that repository: one commit holding the README and
-   `stories/product.json`. Keep the plan itself in an untracked folder of the clone
+7. **Launch held** (`--hold`) on that repository: one commit holding the README,
+   `stories/product.json` and a `.gitignore` of `node_modules/` and `.wrangler/`. workerd keeps
+   the app's databases under `.wrangler/state/workerd/`, and the rule is at base so no
+   builder's database is ever merged as text (#1608). Keep the plan itself in an untracked folder of the clone
    (`plans/`, named in `.git/info/exclude`), since `plan_check.py` reads the plan from
    inside the target's checkout. The routing
    rule reads a one-task plan as inline; a first build goes to the fleet anyway, for the

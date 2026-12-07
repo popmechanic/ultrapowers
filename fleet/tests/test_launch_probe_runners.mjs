@@ -48,7 +48,7 @@ const isFunction = (leg, name, value) => assert.equal(
   isFunction('(b) [M2]', 'toolchainViolations', toolchainViolations)
   assert.ok(Array.isArray(SANDBOX_TOOLCHAIN) && Object.isFrozen(SANDBOX_TOOLCHAIN),
     '(b) [M2] SANDBOX_TOOLCHAIN is a frozen array')
-  const need = ['node', 'npm', 'npx', 'bun', 'bunx', 'celld', 'python3', 'pytest', 'git', 'gh', 'jq',
+  const need = ['node', 'npm', 'npx', 'bun', 'bunx', 'workerd', 'python3', 'pytest', 'git', 'gh', 'jq',
     'curl', 'bash', 'sh', 'env', 'timeout', 'xargs', 'find', 'grep', 'sed', 'awk', 'tr', 'cut',
     'sort', 'uniq', 'head', 'tail', 'wc', 'cat', 'tee', 'diff', 'cmp', 'comm', 'paste', 'seq',
     'expr', 'date', 'sleep', 'basename', 'dirname', 'readlink', 'realpath', 'mkdir', 'rmdir',

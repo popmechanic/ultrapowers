@@ -713,31 +713,28 @@ list, and `node fleet/tests/probe_exe_facts.mjs` re-reads them.
   on a new tool: `node -e "import('./fleet/setup-script.mjs')…"`, or grep the
   VM's `~/fleet-setup.log` for the tool's `setup:` line.
 
-**The sandbox's runtime.** (celld 0.5.0, measured on fleet-counsel, 2026-09-17,
-an exe VM with 2 vCPU / 4 GB)
+**The sandbox's runtime.** workerd 1.20261205.1 since #1623 (2026-12-07), the runtime
+Cloudflare runs, so an app that passes its probes on the box behaves the same once
+deployed. It replaced celld 0.6.1; a launch from a checkout before #1623 is the rollback.
+Read in a Linux x86_64 cloud container on 2026-12-07 (n=1 machine, not yet an exe VM;
+re-read these on the first workerd VM, teardown first):
 
-Installed since #1492: celld 0.6.1 (2026-10-01). The readings below are 0.5.0's and
-are not re-read on 0.6.1; re-measure them on the first 0.6.1 VM, teardown first.
-
-- celld's memory thresholds read root cgroup paths an exe VM does not have:
-  `/sys/fs/cgroup/memory.max`, `/sys/fs/cgroup/memory.current` and the v1 path,
-  none of which exist in the initial cgroup namespace, so it falls back to
-  `/proc/meminfo` and its own RSS and its 80 % shed and 95 % cap never fire
-  against a sibling process. A `systemd-run` scope does not change what it
-  reads. Set `CELLD_MAX_RSS_MB` per instance instead — the only knob that binds
-  one worker's runtime rather than the whole box.
-- `celld dev` is two processes (a supervisor about 22 MB, node 41 MB idle to
-  82 MB under probe load) and binds a second, INTERNAL listener on
-  `127.0.0.1:0` beside the worker port, so an instance holds two loopback
-  ports and a task budgets for both. Only the worker's is named, by `--port`:
-  `celld dev` takes no `--internal-listen` and answers `unknown argument` to
-  it (0.5.0, read 2026-09-17) — that flag belongs to a `celld` node, which
-  `celld dev` spawns for itself at `127.0.0.1:0`. The internal port is
-  whatever the kernel handed out; never publish or tunnel it.
-- Teardown is `SIGTERM` and then a wait for the port, never a hard kill:
-  SIGTERM drains in about 1.0 s, while a `SIGKILL` leaves the node child
-  draining with the port still held, so the next `--port` dies on
-  `Address already in use`.
+- `workerd serve <wrangler.json>` is one process: about 67 MB resident with one Durable
+  Object loaded, and `/health` answered 76 ms after start, the bundle included. It binds
+  only the sockets named by `-s` (`-s http=0.0.0.0:$PORT`); there is no second, internal
+  listener to budget for.
+- A Durable Object's databases land in `.wrangler/state/workerd/` beside the config, or in
+  `--data-dir`. An app's `.gitignore` covers `.wrangler/` (the #1608 trap: an unignored
+  database is merged as text and corrupted).
+- `main` is bundled with esbuild from the app's `node_modules`, `WORKERD_ESBUILD` or PATH;
+  without one the serve exits at once with `esbuild not found`. A TinyApp declares `esbuild`
+  as a dev dependency.
+- `assets`, KV, D1, R2, queues and cron need `--experimental`; without it the serve refuses
+  the config by name. `account_id` and `workers_dev` are ignored with a warning, not refused.
+- Teardown: a `SIGKILL` is safe. The process holds no child, the port is free at once, and a
+  restart reads the saved store back (n=1). A `SIGTERM` drains in about 0.05 s after plain
+  requests but waited about 9 s after a WebSocket had been open (n=2), so a probe that must
+  restart the server inside its budget kills it.
 
 **NUL bytes in source.**
 
