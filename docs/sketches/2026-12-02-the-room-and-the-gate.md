@@ -18,8 +18,11 @@ authorized sync. §15 lists every revision.
 views can span rooms. §16 lists every revision.
 
 **Revised again 2026-12-06** after a review for internal consistency before the first build. §17 lists every
-revision. The HTML page beside this file predates §4g, §4h and these revisions; this markdown is the source of
-truth.
+revision.
+
+**Revised a third time 2026-12-06** after the first build ran steps 1 to 3 of §10 on a test bench, and the
+operator's seven rulings on what it found. §18 lists every revision. The HTML page beside this file was brought
+up to date in the same change; where the two differ, this markdown is the source of truth.
 
 Nothing here is an implementation plan. No tool is chosen for good. Every fact read during the sitting carries
 its date in §13, and every fact not yet tested is listed there as unverified.
@@ -117,6 +120,15 @@ One supervisor Durable Object per room. That object is the kernel. Around it:
   A new kernel method does not compile until someone decides which seats may call it.
 
 This is the layout Cloudflare OS uses. We take the layout and none of its code (§9).
+
+**The first build bundled its app instead** (2026-12-06). Every app version was bundled with the Worker and
+listed in code; the registry said which version was in force, and an election switched between bundled
+versions. The app received one context per event (a database handle bound to one branch, the event's number,
+time and random numbers, the knobs as of that event, and a way to propose an outside act) and no network,
+clock, environment or credential. What this does not prove is that an app cannot reach around that context: a
+bundled module can import anything, and a Dynamic Worker cannot. **Ruling (operator, 2026-12-06):** fine for
+steps 1 to 3 of §10; loading must change to a Dynamic Worker before a standing author exists (§4f), because
+then the code on the ballot is no longer the operator's.
 
 **One ledger, not one object.** A room has many objects: an agent's mind, each candidate's copy, anything
 facing the public. What is single is the order of business events. Every write to business facts passes one
@@ -258,6 +270,19 @@ same cell.**
   for changes to it and to see its candidates. Electing stays with the owner, who may hand it to another
   seat for named appliances (operator, 2026-12-04). The roles decide which capability object a seat receives (§4a); TinyBase's
   `authorize` admits a socket to a store and marks a reader read-only.
+- **Each store is its own Durable Object, admitted by the supervisor** (operator's ruling, 2026-12-06, after
+  the first build). TinyBase's `WsServerDurableObject` serves one store per object, so each store path,
+  `<store>/e<election number>`, is its own object. It asks the supervisor to admit every socket, forwards
+  each new inbox row to the supervisor's sequencer, and receives state rows only from the supervisor. What
+  stays single is the order of events: every request still gets its number in the supervisor (§4a). The
+  supervisor's memory holds Doltlite only, and a seat's key arrives as a cookie or a bearer header, never in
+  the address.
+- **Sign-in is not designed yet.** The first build opened a seat with a key the operator issues. Only the
+  key's hash is stored, in native SQLite beside the ledger, and issuing it is recorded in the ledger without
+  the key. Facts that exist before the room does come in as ordinary numbered requests from a reserved seat
+  named `import`, which only the operator's key can use; `import`, `operator` and `broker` can never be issued
+  a key. This is a test bench's stand-in: in a real room the operator's access is metadata only (§6), and how
+  an owner and their people sign in is still open (§12).
 - **Inbox tables and state tables.** A browser may only add a new row, whole, to an inbox table. Only the
   room writes state tables. The room takes each inbox row as a typed request: it numbers it, checks the
   always-true sentences, writes the ledger and the Doltlite tables, then updates the state tables, or refuses
@@ -273,7 +298,12 @@ The room owes four duties that TinyBase does not do for it:
    room skips ids already in the ledger.
 3. **At an election the room closes the old path's sockets.** `authorize` runs only when a socket joins.
 4. **Each election starts a fresh inbox.** A deleted row leaves a stamp in the store for good, so a new path
-   is also the cleanup.
+   is also the cleanup. With a store per object, a new election number is a new object, so the fresh inbox and
+   the cleared old store come for free.
+
+All four ran on Cloudflare in the first build (2026-12-06): the first two in 2 of 2 runs, and at an election
+the old path's socket closed with code 4000, the old path admitted nobody, and the new path carried the state
+with an empty inbox (n=1).
 
 What this costs users:
 
@@ -287,9 +317,10 @@ What this costs users:
 | Work offline | Requests wait and land later, and may be refused with a reason. Nothing unaccepted shows as saved. |
 
 Checked on 2026-12-04 against TinyBase 10.1.0's source and a local test with two writers and a reader on
-`createWsServer` (n=1 run). The Durable Object server calls the same check code and was not run. How long a
-request takes on Cloudflare is not measured. Whether a facet can carry a sync socket through its root is not
-known, so stores are reached through the supervisor.
+`createWsServer` (n=1 run). The Durable Object server then ran on Cloudflare in the first build: 38 of 38
+checks in 2 of 2 runs, and a request took 196 to 454 ms from inbox row to state row from a laptop in Pacific
+time (medians 261 and 305 ms, n=30 each, 2026-12-06). Whether a facet can carry a sync socket through its root
+is not known; the store objects above do not need it.
 
 ### 4h. What a room is, and what crosses between rooms
 
@@ -394,9 +425,18 @@ A spike on 2026-12-04 (n=1, local workerd, one instance, not Cloudflare) ran Dol
 The risks are real. The room's engine becomes a fork of SQLite that DoltHub calls beta, with about 50,000 new
 lines of C and a storage format stable only since 0.50. It runs through an unofficial build: Workers will not
 compile WebAssembly at run time, so one line of SQLite's JavaScript glue was patched and 11 small modules
-precompiled. It has never run on Cloudflare, and memory and speed at real sizes are unknown. Tables must have
-a primary key to be versioned. Stock SQLite tools cannot open a Doltlite file, so rule 1's plain SQLite file
-is an export of `main` together with the ledger, in one file. The next step (#1621) deploys the same object to Cloudflare with a million rows.
+precompiled. Tables must have a primary key to be versioned. Stock SQLite tools cannot open a Doltlite file,
+so rule 1's plain SQLite file is an export of `main` together with the ledger, in one file.
+
+**On Cloudflare at size** (#1621, 2026-12-06, the first build's stage 1): the same object held a table of
+1,000,000 rows in 42.0 MB. A new branch took a median of 34 ms (n=10), a catch-up merge after `main` moved 21
+to 1,928 ms, medians 58 and 78 ms (n=10 + 10), and a fast-forward a median of 31 ms (n=10). Cloudflare accepted
+the bundle (4,431 KiB, 1,579 KiB gzipped). No stop condition of §10 step 1 fired. Three readings are limits
+rather than stops, and are open questions in §12: cleanup with `dolt_gc()` pauses the room for 18.5 to 27.1 s
+at this size (n=6), one large write took Doltlite's memory to 183 MB against Cloudflare's documented 128 MB
+(n=8, with one failure whose cause was not captured), and four of ten catch-up merges took 0.8 to 1.9 s with
+no known reason. The spike needed three changes to run there: a gap in the file is read as zeros, one Doltlite
+runtime serves each isolate with a volume per object, and file sizes are kept in memory.
 
 ### 5b. The claim
 
@@ -445,7 +485,9 @@ largest unknown (#1630).
 
 - **The undo check.** Run the migration forward, run the checks, run it backward, and compare with the
   original. "This can be undone" becomes a computed fact. On Doltlite the comparison is two root hashes
-  (`dolt_hashof_db`), since identical rows give identical hashes (documented, not yet run by us).
+  (`dolt_hashof_db`), since identical rows give identical hashes. Run by us on Cloudflare at a million rows: a
+  change forward then `dolt_revert('HEAD')` left the hash equal to before in 5 of 5, on each of two objects
+  (2026-12-06).
 - **The uninstall check.** Install the appliance, remove it, and compare root hashes the same way. An
   appliance that leaves anything behind is not eligible.
 
@@ -468,8 +510,25 @@ On Doltlite, election is a catch-up merge then a fast-forward: `main` is merged 
 production moved while it was judged, the difference is checked again, and `main` moves to the candidate. A
 clean cell-level merge is not proof the result is right, which is why the difference is re-checked.
 
+**A candidate is elected from a clean branch, and replay branches are scratch** (operator's ruling,
+2026-12-06). The first build elected the very branch it had replayed history on, so the replay's rows came
+into live data with the election. For a stricter rule that changed nothing (0 rows); for a planted candidate
+that let editors change status it added 4 rows that never happened in production. So the branch a candidate
+is judged on is thrown away after the judgment, and a candidate whose change is to rules only is elected from
+a fresh branch off `main` that carries the code change and nothing else. Decided, not yet built: the first
+build's code still merges the replay branch.
+
+At each election the new version's always-true sentences are run over all of `main`, and whatever they find
+is recorded as that election's standing exceptions (§4b). Without this the first build's stricter candidate
+refused every later status change, because one event accepted under the old rule broke the new sentence.
+
 There is one way back. Un-electing is a revert: a new commit on `main` that undoes the election's merge,
-written to the ledger like any other event. The ledger lives outside Doltlite (§5a), so no branch operation
+written to the ledger like any other event. In the first build `dolt_revert` could not do it, because an
+election arrives as a fast-forward of many commits, so the revert is a new commit that puts every table back
+to its rows at the commit before the election, checked against the root hash recorded then. Elect then revert
+left the hash equal to before in 3 of 3 on Cloudflare, including once when the election had changed rows
+(2026-12-06). Requests that arrived in between are then handled again by the earlier version, and those whose
+outcome changes are listed. The ledger lives outside Doltlite (§5a), so no branch operation
 touches it. Cloudflare's point-in-time restore rewinds the whole object, ledger included, so it is kept for
 disaster recovery and is never how an election is undone.
 
@@ -537,6 +596,13 @@ The clean-room rebuild does not replace the running systems. It runs for office 
   volunteer project with no users, ported to a new Worker beside the current one). It proves the room's
   plumbing and exact replay, not the money path, so it is not the first room and does not count against the
   thesis rule in §3.
+
+  The first build did this on 2026-12-06: the volunteer project's workspace, ported, agreed with it on 310 of
+  310 scripted requests and on every compared part of the state. One always-true sentence follows the
+  incumbent rather than the brief. The brief said "verified needs in audit", but the incumbent accepts draft
+  to verified when a working group is named, so the port keeps that rule and the comparison could reach zero.
+  **Ruling (operator, 2026-12-06):** the stricter rule stays out of the baseline and arrives by election when
+  the operator and the project's owner want it. It was the first build's own election candidate.
 
 No migration day exists in this plan. There is an election, and the incumbent stays available.
 
@@ -607,6 +673,15 @@ A sequence of things to prove, each with the result that would stop it. It is no
 6. **A second room.** Only when a second paying engagement asks for it. This is where the fleet report, the
    release channel and any platform artifact are first allowed to exist.
 
+**Steps 1 to 3 ran once on a test bench** (§8) on 2026-12-06, every agent off, and no stop fired. Doltlite held
+a million rows on Cloudflare (§5a). A kernel of 1,199 of 2,000 lines did the seven parts at their smallest and
+the four duties of §4g. A do-nothing candidate showed zero differences in 5 of 5 runs on Cloudflare and 15 of
+15 locally, over 318 to 322 ledger events, and a planted change showed exactly the eight requests it touches.
+A candidate was elected and un-elected three times through the ledger. What the test bench cannot show is the
+money path: the volunteer project has no money, so step 2's line budget for a money spine (§12, question 10)
+and step 3's stop condition on money paths are both still untested, and the history replayed was a scripted
+session, not a real request log.
+
 ---
 
 ## 11. What would tell us the sketch is wrong
@@ -644,6 +719,21 @@ A sequence of things to prove, each with the result that would stop it. It is no
 12. Who may elect a treaty room's changes, and what happens when its parties disagree (§4h).
 13. How the gate judges a change to a contract between rooms, when each room elects on its own (§4h).
 14. How a projection is revoked: what an index must delete when a room withdraws a grant (§4h).
+15. How big one room can get before cleanup hurts. `dolt_gc()` rewrites the whole Doltlite file and pauses
+    the room while it does: 18.5 to 27.1 s at 42 MB and a million rows (n=6), and 5.7 s on a room of far fewer
+    rows whose storage went from 58 MB to 37 MB (n=1), so the pause does not follow file size alone
+    (2026-12-06). Ruled for now: it runs on a
+    schedule when nobody is on, and a third size is measured before any forecast.
+16. Whether a room stays inside Cloudflare's memory limit. One write that updated 10,000 or more rows took
+    Doltlite's own memory to 183 MB against a documented 128 MB per isolate (n=8, 2 objects); the object was
+    not stopped. One request that updated 100,000 rows and then ran `dolt_gc()` failed with a Cloudflare error
+    page, and its cause was not captured (n=1). The figure is the WebAssembly heap, not the whole isolate,
+    which a Worker cannot read. Ruled for now: bulk work goes in pieces, and memory is measured again on a
+    larger room.
+17. Whether judging a change is fast enough for the slope. Replaying one window of 318 to 322 events through
+    both versions took 31 to 67 s on Cloudflare (n=5) and 8.5 to 20 s locally (2026-12-06). §4d's hope that a
+    knob change shows its difference over history before the owner confirms needs seconds, not a minute.
+18. How an owner and their people sign in. The first build used keys the operator issues (§4g).
 
 On question 7: **Showtime** is the working name for the pattern as a whole (operator's pick, 2026-12-03),
 with a draft theater vocabulary in the verification note's appendix. Nothing is renamed.
@@ -691,11 +781,20 @@ Not yet known:
 - Whether a subscription-billed model call can be made on behalf of an agent whose mind is in a Durable Object.
 - The current contents of the first owner's request log.
 - Cold-start and memory figures for any of this on a machine the owner would actually hold.
-- Whether Doltlite runs on Cloudflare, and its memory, merge time and `dolt_gc()` pause at a realistic size.
-- How long a client request takes from inbox row to state on Cloudflare (§4g).
-- Memory for Doltlite and the room's synced stores together in one supervisor.
-- How many writes a second one room takes with the ledger and Doltlite (§4h).
+- How many writes a second one room takes with the ledger and Doltlite (§4h). Not measured as a rate; one
+  request at a time took 53 to 1,310 ms on Cloudflare, median 266 ms (n=310, 2026-12-06).
 - How long a message takes from one room's ledger to another's on Cloudflare (§4h).
+- Whether a facet's work completes inside the supervisor's turn. The first build used no facet.
+
+Settled by the first build (2026-12-06, on Cloudflare unless it says otherwise; receipts in its report):
+
+- **Doltlite on Cloudflare at size.** It runs, with the readings and limits in §5a and §12 questions 15 and 16.
+- **A client request from inbox row to state** takes 196 to 454 ms from a laptop, medians 261 and 305 ms (n=30
+  each, §4g).
+- **Memory for Doltlite and the synced stores together** is not a question this design asks: each store is its
+  own object (§4g). Doltlite's memory in the supervisor was 8.4 to 21 MB.
+- **Cold start after a redeploy** took 425 to 649 ms from a laptop against 308 ms warm (n=5 each); opening the
+  million-row file inside the object took 3 to 4 ms.
 
 ---
 
@@ -782,6 +881,28 @@ design changed; stale sentences were brought in line and eight unstated answers 
 | §5d | The first build undoes by revert and replay, with no hand-written backward step |
 | §8 | A test bench may run steps 1 to 3 without becoming the first room |
 | §10 | Step 1 cites #1621; the verification note's order of proof sits inside step 3 |
+
+## 18. Revised a third time 2026-12-06
+
+From the first build (`popmechanic/showtime-room`, steps 1 to 3 of §10 on the test bench of §8, 2026-12-06) and
+the operator's seven rulings on its report the same day. Each departure from the sketch is recorded where it
+applies, with the ruling beside it.
+
+| Where | What changed |
+|---|---|
+| Header | The HTML page is up to date again |
+| §4a | The first build bundled its app instead of loading a Dynamic Worker; ruled fine for steps 1 to 3 and to change before a standing author exists |
+| §4g | Each store is its own Durable Object, admitted by the supervisor (ruled); sign-in by operator-issued keys as a test bench's stand-in; the four duties and the round trip measured on Cloudflare |
+| §5a | Doltlite on Cloudflare at a million rows, with its three limits and the spike's three changes |
+| §5d | The undo check's root-hash comparison run at size |
+| §5e | Elect from a clean branch, with replay branches as scratch (ruled; decided, not yet built); standing exceptions recorded at each election; the revert as a restoring commit, since `dolt_revert` cannot undo a fast-forward |
+| §8 | The test bench ran: 310 of 310 agreeing; the incumbent's draft-to-verified rule kept, the stricter rule held for an election (ruled) |
+| §10 | Steps 1 to 3 ran once with no stop fired; the money path is untested |
+| §12 | Questions 15 to 18 added: the cleanup pause, memory against the 128 MB limit, how long a judgment takes, and sign-in |
+| §13 | Four unknowns settled by the first build; one added (facets and the supervisor's turn) |
+
+Not changed: the kernel's seven parts, the ledger's rules, the Broker, judgment by difference, and the order of
+proof.
 
 ---
 

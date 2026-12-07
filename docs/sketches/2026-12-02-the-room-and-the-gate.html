@@ -99,7 +99,7 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
   <p class="eyebrow">An introduction · December 2026</p>
   <h1>The Room <span>and</span> the Gate</h1>
   <p class="standfirst">Software a small business owns outright, can reshape by asking, and cannot break by accident. This is the design we are about to build, and why we think it needs to exist.</p>
-  <p class="status">Status: a sketch. The plan-and-proof tool it grows from is running today. Everything else on this page is designed and unbuilt, and we say which facts we have checked.</p>
+  <p class="status">Status: a sketch, with a first build behind it. The plan-and-proof tool it grows from is running today. On 6 December 2026 the first three steps of the plan ran once on a test bench with no money in it, and nothing stopped them. The rest of this page is designed and unbuilt, and we say which facts we have checked.</p>
 </header>
 
 <p>Someone who runs a small business can now ask for software and get it. A contractor describes the quoting tool they have always wanted, and by the weekend it exists. That part works, and it is wonderful.</p>
@@ -203,6 +203,18 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 <p>We hold the kernel to a rule we care about a great deal: one person must be able to read all of it. Our first budget is two thousand lines. That is a target we chose, and we will report against it on every change.</p>
 
 <p>Extensions, which we call appliances, live outside the kernel. Each one runs in its own sandbox with its own small database, receives only the capabilities it was granted, and has no network access. Removing one removes everything it ever stored.</p>
+
+<p>The first build kept one shortcut here. Its app was bundled in with the room's own code instead of loaded into a sandbox, and handed only a narrow set of tools on each event. That was enough to test the plumbing. It does not prove the app could not reach around those tools, so loading moves into a real sandbox before any agent writes code for a room.</p>
+
+<h2>How a page talks to the room</h2>
+
+<p>The people in a business see the room through ordinary web pages. Each page keeps a live copy of the part of the room it is allowed to see, and that copy updates on its own when anything changes. A page never changes the room directly. It asks. It adds a request, whole, to an inbox, and the room either numbers it, checks it, writes it and sends back the new state, or refuses it with a reason. Nothing shows as saved until the room has accepted it.</p>
+
+<p>The room holds several of these copies, one for each audience, such as the owner, the bookkeeper and the public page. What an audience may not see lives in a copy it cannot join. Each copy is its own small object, and the kernel decides who may join it. Every request still passes the kernel's one sequencer, so there is still exactly one order of events.</p>
+
+<p>For most work this costs nothing: filling a form, recording a payment or ticking a checklist is one request. A quick inline edit shows as pending until the room answers. Two people changing one price at once are decided by the room, not by whichever clock ran fast. What it cannot do is let several people type in one paragraph together; a document that needs that would get its own store outside the ledger.</p>
+
+<p>In the first build, on Cloudflare, a request took between a fifth and a half of a second from a laptop to arrive back as state (medians 261 and 305 ms, 30 requests in each of two runs). Sign-in is not designed yet. The test bench used keys the operator hands out, which is a stand-in, not a design.</p>
 
 <h2>The slope</h2>
 
@@ -312,6 +324,14 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 
 <p>The agents that help run the room never hold a credential. An agent that reads a poisoned email can at most propose something, and that proposal still meets the approval step.</p>
 
+<h2>One room, many rooms</h2>
+
+<p>A business is the first room, not the definition of one. A room is one group that decides its own rules, one ordered history, and one set of facts that must always hold. A person, a household, a team, a classroom or a contract could each be one.</p>
+
+<p>A thing is one room if five things are true of it. One party decides how its rules change. Its facts must agree at every instant. Its writes fit one writer working one at a time. It fits in one database. And it keeps working when its neighbours are down. When something fails one of these, there is a known shape for it: a small shared room that both parties elect for a fact two of them own, rooms that send each other messages for facts that need only agree in time, and an index fed by many rooms for a question over all of them.</p>
+
+<p>No transaction spans two rooms. Messages, references and reads do. A message from a neighbour arrives in the inbox like any other request and is numbered in the receiving room's own ledger, so each room can still replay its history from its own records alone.</p>
+
 <h2>The gate</h2>
 
 <p>This is the part we are proudest of, and the part nobody else seems to have built.</p>
@@ -367,6 +387,10 @@ footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-fa
 <p>Because a candidate is a copy, two further checks become simple arithmetic. Run a data change forward, then backward, and compare with the original: now "this can be undone" is a computed fact. Install an appliance, remove it, and compare: an appliance that leaves anything behind is not eligible.</p>
 
 <p>Then the owner chooses. The copy was the rehearsal. The elected change is applied to live data, and its undo step is held for a set period. Before the choice, the receipt says plainly what un-choosing would cost.</p>
+
+<p>The first build taught us one rule about that step. It elected the very copy it had rehearsed on, and the rehearsal's rows came into live data with the change: none for a stricter rule, but four rows that never happened for a planted bad one. So the rehearsal copy is now thrown away after the judgment, and a change to rules alone is elected from a fresh copy that carries the code change and nothing else. That is decided and not yet built.</p>
+
+<p>Un-choosing is a new step forward that puts every table back as it stood before the election, followed by a replay of everything that arrived since through the earlier version. The requests that the earlier version would have refused are listed as the cost. On the test bench, choosing and then un-choosing left the room's data identical to before, three times out of three.</p>
 
 <p>For changes that are a matter of taste, the gate can build several candidates and let the owner live with each. Every election is kept, so the room can be opened as it stood on any past day.</p>
 
@@ -563,7 +587,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 
 <h3>What we have not shown</h3>
 
-<p>None of this is built. Every ingredient has an ancestor: comparing two versions side by side is common practice, asking a question that separates two candidate programs dates from 2010, and a bank that holds a cheque until the customer rules on it is doing something close to the held emission. We searched for each of the three combinations above and did not find them. That search was a day of reading and is no systematic review, so "not found" is the honest wording.</p>
+<p>The first step below has now run once, on a test bench; the three inventions above have not been built. Every ingredient has an ancestor: comparing two versions side by side is common practice, asking a question that separates two candidate programs dates from 2010, and a bank that holds a cheque until the customer rules on it is doing something close to the held emission. We searched for each of the three combinations above and did not find them. That search was a day of reading and is no systematic review, so "not found" is the honest wording.</p>
 
 <p>The whole design leans on one question nobody seems to have answered: can a person who does not program tell a right sentence from a subtly wrong one? The studies we read are thin and point both ways. So we will test it ourselves, in this order.</p>
 
@@ -654,7 +678,9 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 
 <p>We chose Cloudflare's open runtime, <a href="https://github.com/cloudflare/workerd">workerd</a>, because its building blocks match this design closely and because it is open source. A Durable Object is a small program with its own private database that only one copy of ever runs. That is our kernel. An appliance's tables live in the room's own database, under its own name. A Dynamic Worker is code loaded at run time into a sandbox that can reach only what it is handed. That is an appliance.</p>
 
-<p>Rule two matters here. workerd's first self-hosted release (2026-12-03) runs these pieces on your own machines, experimentally. Neither it nor Cloudflare can copy a Durable Object's data, so a candidate's copy is a branch of the room's database, made with Doltlite, a version of SQLite with branches. We have tested that once, and not yet on Cloudflare.</p>
+<p>Rule two matters here. workerd's first self-hosted release (2026-12-03) runs these pieces on your own machines, experimentally. Neither it nor Cloudflare can copy a Durable Object's data, so a candidate's copy is a branch of the room's database, made with Doltlite, a version of SQLite with branches. On Cloudflare it held a million rows in 42 MB, made a branch in a median of 34 ms, and merged a moved production back into a candidate in a median of 58 to 78 ms (ten merges on each of two copies, 6 December 2026).</p>
+
+<p>The live copies that pages keep in sync are TinyBase stores. Each store is its own Durable Object, which the kernel admits a page to.</p>
 
 <h2>How we will find out if we are wrong</h2>
 
@@ -667,6 +693,12 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
   <div><b>04</b><span>Run the new room against an existing business system's entire history.<em>Stops if the count of differing invoices does not reach zero. It needs a record of what came in, so a recorder goes into the existing system first.</em></span></div>
   <div><b>05</b><span>Let the standing author handle a month of requests.<em>Stops if fewer than about four in ten are absorbed without the operator.</em></span></div>
 </div>
+
+<h3>What the first build showed</h3>
+
+<p>Steps one to three ran once, on 6 December 2026, on a volunteer project's app with no users and no money, with every agent switched off. Nothing stopped them. The ported app agreed with the original on 310 of 310 scripted requests. The kernel came to 1,199 of its 2,000 lines. A candidate that changed nothing showed zero differences in five runs out of five on Cloudflare, and a planted change showed exactly the eight requests it touched. One rule followed the original app rather than our brief: the app lets a document go straight from draft to verified when a group is named, so the stricter rule was kept out and became the first build's candidate for election instead.</p>
+
+<p>It also found three limits we have not solved. Clearing out old branches pauses the room for about twenty seconds at 42 MB. One large write took the database's memory to 183 MB, past Cloudflare's documented limit of 128 MB, and one request in that test failed for a reason we did not capture. And judging one change over about 320 events took half a minute to a minute, which is too slow for the small steps of the slope. None of this tested money, and the history was scripted rather than real, so steps two and three still owe their money readings.</p>
 
 <p>Step four is our favourite. The rebuild does not replace the system a business runs today. It runs for office against it. The new room is fed the old system's real records until it reproduces every historical invoice, and then the owner elects it. No migration day exists, and the old system stays available as the way back.</p>
 
@@ -689,7 +721,7 @@ Can be undone until 17 Dec. Undoing would lose: nothing.</div>
 <p>This is the beginning. The sketch behind this post ends with the words "argue with it," and we mean that. If you run a small business on software you are afraid to touch, or you are the developer who built it and worries about leaving, we would like to hear what this gets wrong.</p>
 
 <footer>
-  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day, and the page was then brought into line with the revised sketch. Figures are drawn by hand and describe a design, not a measurement.
+  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day, and the page was then brought into line with the revised sketch. It was brought up to date again on 6 December, after the first build. Figures are drawn by hand and describe a design, not a measurement.
 </footer>
 
 </main>
