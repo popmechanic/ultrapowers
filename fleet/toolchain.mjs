@@ -7,7 +7,7 @@ const SHELL_WORDS = Object.freeze([
 ])
 
 export const SANDBOX_TOOLCHAIN = Object.freeze([
-  'node', 'npm', 'npx', 'bun', 'bunx', 'celld', 'python3', 'pytest',
+  'node', 'npm', 'npx', 'bun', 'bunx', 'workerd', 'python3', 'pytest',
   'claude', 'gh', 'git', 'jq', 'curl', 'bash', 'sh', 'env', 'sudo', 'install',
   'apt-get', 'timeout', 'xargs', 'find', 'grep', 'egrep', 'fgrep', 'sed', 'awk', 'tr',
   'cut', 'sort', 'uniq', 'head', 'tail', 'wc', 'cat', 'tee', 'diff', 'cmp', 'comm',
