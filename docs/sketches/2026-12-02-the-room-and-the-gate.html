@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Room and the Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one reading column at 66ch on ledger paper; figures break out wider; one accent marks whatever crosses a boundary */
+  --paper:#EDF1EC; --card:#F8FAF7; --wash:#E1E7E0; --ink:#17211E; --muted:#56655E; --rule:#C3CDC5;
+  --accent:#2C3DB8; --accent-wash:#DEE2F7; --gold:#C99A12;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --body:"Source Serif 4",Charter,Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0F1513; --card:#161E1B; --wash:#1D2723; --ink:#E3EAE5; --muted:#93A39B; --rule:#2C3833;
+    --accent:#98A4FF; --accent-wash:#1E2448; --gold:#E9C352;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0F1513; --card:#161E1B; --wash:#1D2723; --ink:#E3EAE5; --muted:#93A39B; --rule:#2C3833;
+  --accent:#98A4FF; --accent-wash:#1E2448; --gold:#E9C352;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.62}
+main{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,66ch) minmax(16px,1fr);padding:72px 0 96px}
+main>*{grid-column:2}
+header{margin-bottom:40px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,8vw,84px);line-height:.95;letter-spacing:-.03em;margin:0 0 28px;text-wrap:balance}
+h1 span{color:var(--accent)}
+.standfirst{font-size:24px;line-height:1.42;margin:0;text-wrap:pretty}
+.status{font-family:var(--mono);font-size:13.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:32px 0 0}
+h2{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:72px 0 18px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:22px;line-height:1.2;margin:40px 0 10px}
+p{margin:0 0 20px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+strong{font-weight:600}
+figure{grid-column:1/-1;margin:36px auto 40px;width:min(900px,calc(100% - 32px))}
+.plate{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:640px;height:auto;color:var(--ink)}
+figcaption{font-family:var(--mono);font-size:13.5px;line-height:1.5;color:var(--muted);margin:12px 4px 0;max-width:72ch}
+svg text{font-family:var(--mono);font-size:12px;fill:currentColor}
+svg .th{font-family:var(--display);font-weight:700;font-size:15px}
+svg .tm{fill:var(--muted)}
+svg .ta{fill:var(--accent)}
+svg .bx{fill:var(--paper);stroke:currentColor;stroke-width:1.25}
+svg .bs{fill:var(--wash);stroke:var(--rule);stroke-width:1}
+svg .ba{fill:var(--accent-wash);stroke:var(--accent);stroke-width:1.5}
+svg .zone{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:6 5}
+svg .ln{fill:none;stroke:currentColor;stroke-width:1.25}
+svg .la{fill:none;stroke:var(--accent);stroke-width:1.5}
+svg .dash{stroke-dasharray:5 4}
+svg .hd{fill:currentColor}
+svg .ha{fill:var(--accent)}
+svg .gold{fill:var(--gold)}
+dl.parts{display:grid;grid-template-columns:max-content 1fr;gap:10px 22px;margin:8px 0 28px;font-size:17.5px;line-height:1.5}
+dl.parts dt{font-family:var(--mono);font-size:14px;padding-top:3px}
+dl.parts dd{margin:0}
+ol.rules{margin:0 0 24px;padding:0;list-style:none;counter-reset:r;display:grid;gap:14px}
+ol.rules li{counter-increment:r;display:grid;grid-template-columns:44px 1fr;font-size:18px;line-height:1.5}
+ol.rules li::before{content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:14px;color:var(--accent);padding-top:4px;font-variant-numeric:tabular-nums}
+ul{margin:0 0 22px;padding-left:22px}
+li{margin-bottom:8px}
+.steps{border-top:1px solid var(--rule);margin:8px 0 28px}
+.steps div{display:grid;grid-template-columns:44px 1fr;gap:0;padding:14px 0;border-bottom:1px solid var(--rule);font-size:17.5px;line-height:1.5}
+.steps b{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--accent);padding-top:3px}
+.steps em{display:block;color:var(--muted);font-size:16px}
+.motto{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.01em;border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:28px 0 28px;text-wrap:balance}
+.receipt{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;margin:8px 0 14px;overflow-x:auto;white-space:pre;color:var(--ink)}
+.receipt b{font-weight:500;color:var(--accent)}
+.note{font-family:var(--mono);font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 28px}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:13.5px;color:var(--muted);line-height:1.6}
+@media (max-width:520px){
+  body{font-size:18px}
+  main{padding-top:44px}
+  .standfirst{font-size:21px}
+  h2{font-size:28px;margin-top:56px}
+  dl.parts{grid-template-columns:1fr;gap:2px 0}
+  dl.parts dd{margin-bottom:12px}
+}
+</style>
+</head>
+<body>
+<p style="background:#fff3cd;padding:.6em 1em;font-family:sans-serif"><strong>Behind the markdown.</strong> This page predates §4g, §4h and the 2026-12-06 revisions. The source of truth is <code>2026-12-02-the-room-and-the-gate.md</code> beside it.</p>
+
+<main>
+
+<header>
+  <p class="eyebrow">An introduction · December 2026</p>
+  <h1>The Room <span>and</span> the Gate</h1>
+  <p class="standfirst">Software a small business owns outright, can reshape by asking, and cannot break by accident. This is the design we are about to build, and why we think it needs to exist.</p>
+  <p class="status">Status: a sketch, with a first build behind it. The plan-and-proof tool it grows from is running today. On 6 December 2026 the first three steps of the plan ran once on a test bench with no money in it, and nothing stopped them. The rest of this page is designed and unbuilt, and we say which facts we have checked.</p>
+</header>
+
+<p>Someone who runs a small business can now ask for software and get it. A contractor describes the quoting tool they have always wanted, and by the weekend it exists. That part works, and it is wonderful.</p>
+
+<p>The trouble starts a few weeks later. The tool has become the place where invoices are numbered and payments are recorded. Every new request lands on the whole codebase at once. A change to how a discount is calculated quietly changes how last month's invoices add up. Nobody in the building can read the code, and the developer who could has moved on to the next client.</p>
+
+<p>We have watched this happen up close. We have also been the developer who has to leave. This project is our answer to one question: how does someone who is not a programmer keep changing their own software, for years, without breaking the part that handles money and without keeping a programmer on payroll?</p>
+
+<h2>Two ideas</h2>
+
+<p>The answer has two parts, and the project is named after them.</p>
+
+<p><strong>The room</strong> is the software a business runs on. It lives on an account the owner holds. Its data sits in ordinary database tables the business owns, and can take away at any time as a file any standard tool opens. It is shaped so that almost every change an owner wants is small, fenced and reversible.</p>
+
+<p><strong>The gate</strong> is how a change gets in. Nothing is deployed. A change is built as a <em>candidate</em> in a copy of the room, checked by machines against the business's own history, and then chosen by the owner. We call that choice an election. Production is simply the candidate that won last time.</p>
+
+<p>Both are open source. A promise that you own your software means little if you cannot run it without us.</p>
+
+<h2>Inside a room</h2>
+
+<p>A room has a small trusted centre, which we call the kernel, and everything else is arranged around it at arm's length.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 450" role="img" aria-label="A room sits inside the owner's account. Two seats reach a small kernel. The kernel loads fenced appliances, and its Broker is the only path to outside services.">
+    <defs>
+      <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="zone" x="20" y="20" width="560" height="410" rx="4"/>
+    <text class="tm" x="36" y="46">THE OWNER'S ACCOUNT</text>
+
+    <rect class="bx" x="40" y="110" width="130" height="50" rx="3"/>
+    <text x="105" y="140" text-anchor="middle">Owner's seat</text>
+    <rect class="bx" x="40" y="190" width="130" height="50" rx="3"/>
+    <text x="105" y="220" text-anchor="middle">Second seat</text>
+    <line class="ln" x1="170" y1="135" x2="228" y2="135" marker-end="url(#f1a)"/>
+    <line class="ln" x1="170" y1="215" x2="228" y2="215" marker-end="url(#f1a)"/>
+    <text class="tm" x="40" y="264">each seat has its</text>
+    <text class="tm" x="40" y="281">own capabilities</text>
+
+    <rect class="bx" x="230" y="70" width="300" height="220" rx="3"/>
+    <text class="th" x="248" y="100">The kernel</text>
+    <text x="248" y="134">ledger</text>
+    <text x="248" y="164">knob store</text>
+    <text x="248" y="194">money spine</text>
+    <text class="ta" x="248" y="224">Broker</text>
+    <text x="400" y="134">loader</text>
+    <text x="400" y="164">election table</text>
+    <text x="400" y="194">seats</text>
+    <text class="tm" x="248" y="270">seven things, small enough to read</text>
+
+    <line class="ln" x1="275" y1="290" x2="275" y2="348" marker-end="url(#f1a)"/>
+    <line class="ln" x1="380" y1="290" x2="380" y2="348" marker-end="url(#f1a)"/>
+    <line class="ln" x1="485" y1="290" x2="485" y2="348" marker-end="url(#f1a)"/>
+    <rect class="bs" x="230" y="350" width="90" height="60" rx="3"/>
+    <text x="275" y="376" text-anchor="middle">appliance</text>
+    <text class="tm" x="275" y="394" text-anchor="middle">own data</text>
+    <rect class="bs" x="335" y="350" width="90" height="60" rx="3"/>
+    <text x="380" y="376" text-anchor="middle">appliance</text>
+    <text class="tm" x="380" y="394" text-anchor="middle">own data</text>
+    <rect class="bs" x="440" y="350" width="90" height="60" rx="3"/>
+    <text x="485" y="376" text-anchor="middle">appliance</text>
+    <text class="tm" x="485" y="394" text-anchor="middle">own data</text>
+    <text class="tm" x="40" y="370">loaded with only what</text>
+    <text class="tm" x="40" y="387">they were granted,</text>
+    <text class="tm" x="40" y="404">and no network</text>
+
+    <line class="la" x1="530" y1="110" x2="688" y2="110" marker-end="url(#f1b)"/>
+    <line class="la" x1="530" y1="180" x2="688" y2="180" marker-end="url(#f1b)"/>
+    <line class="la" x1="530" y1="250" x2="688" y2="250" marker-end="url(#f1b)"/>
+    <text class="ta" x="592" y="100">outside acts</text>
+    <rect class="bx" x="690" y="85" width="150" height="50" rx="3"/>
+    <text x="765" y="115" text-anchor="middle">Accounting</text>
+    <rect class="bx" x="690" y="155" width="150" height="50" rx="3"/>
+    <text x="765" y="185" text-anchor="middle">Mail</text>
+    <rect class="bx" x="690" y="225" width="150" height="50" rx="3"/>
+    <text x="765" y="255" text-anchor="middle">Payments</text>
+    <text class="tm" x="690" y="306">The Broker holds every</text>
+    <text class="tm" x="690" y="323">key. Nothing else can</text>
+    <text class="tm" x="690" y="340">reach these.</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1. A room. The only lines that leave the owner's account pass through the Broker.</figcaption>
+</figure>
+
+<p>The kernel contains seven things and nothing else:</p>
+
+<dl class="parts">
+  <dt>ledger</dt><dd>An append-only, numbered record of everything that happened and who did it. No change can rewrite a row. It records what came in as well as what resulted: the time, every answer an outside service gave, and the order.</dd>
+  <dt>knob store</dt><dd>Every business rule, stored as a value, the date it takes effect, and who set it.</dd>
+  <dt>money spine</dt><dd>Numbering, totals and approvals. Plain code that must reproduce every past invoice exactly before it may change.</dd>
+  <dt>Broker</dt><dd>The only part allowed to talk to outside services. It holds every credential.</dd>
+  <dt>loader</dt><dd>Which extensions exist, at which version, with which permissions.</dd>
+  <dt>election table</dt><dd>Which candidate is production, which came before, and how to undo each one.</dd>
+  <dt>seats</dt><dd>One identity per person, each with its own rights. A bookkeeper has her own seat, never a borrowed view of the owner's. A seat holds read, read-write or admin rights on each part of the room. Electing a change stays with the owner, who may hand it to another seat for named appliances.</dd>
+</dl>
+
+<p>A room is made of many small objects, but it has exactly one order of events. Every write to a business fact passes through one sequencer, gets the next number, and is written to the ledger before anything acts on it. Appliances react to the ledger in that order and never write to each other directly. The room also never waits on the outside world. Anything slow is two events: the request recorded going out, and the answer arriving later with a number of its own. Both rules exist for the same reason. If the order of events is exact, the room's whole history can be replayed exactly, and the gate depends on that.</p>
+
+<p>We hold the kernel to a rule we care about a great deal: one person must be able to read all of it. Our first budget is two thousand lines. That is a target we chose, and we will report against it on every change.</p>
+
+<p>Extensions, which we call appliances, live outside the kernel. Each one runs in its own sandbox with its own small database, receives only the capabilities it was granted, and has no network access. Removing one removes everything it ever stored.</p>
+
+<p>The first build kept one shortcut here. Its app was bundled in with the room's own code instead of loaded into a sandbox, and handed only a narrow set of tools on each event. That was enough to test the plumbing. It does not prove the app could not reach around those tools, so loading moves into a real sandbox before any agent writes code for a room.</p>
+
+<h2>How a page talks to the room</h2>
+
+<p>The people in a business see the room through ordinary web pages. Each page keeps a live copy of the part of the room it is allowed to see, and that copy updates on its own when anything changes. A page never changes the room directly. It asks. It adds a request, whole, to an inbox, and the room either numbers it, checks it, writes it and sends back the new state, or refuses it with a reason. Nothing shows as saved until the room has accepted it.</p>
+
+<p>The room holds several of these copies, one for each audience, such as the owner, the bookkeeper and the public page. What an audience may not see lives in a copy it cannot join. Each copy is its own small object, and the kernel decides who may join it. Every request still passes the kernel's one sequencer, so there is still exactly one order of events.</p>
+
+<p>For most work this costs nothing: filling a form, recording a payment or ticking a checklist is one request. A quick inline edit shows as pending until the room answers. Two people changing one price at once are decided by the room, not by whichever clock ran fast. What it cannot do is let several people type in one paragraph together; a document that needs that would get its own store outside the ledger.</p>
+
+<p>In the first build, on Cloudflare, a request took between a fifth and a half of a second from a laptop to arrive back as state (medians 261 and 305 ms, 30 requests in each of two runs). Sign-in is not designed yet. The test bench used keys the operator hands out, which is a stand-in, not a design.</p>
+
+<h2>The slope</h2>
+
+<p>Most requests from a business owner are much smaller than they sound. Over one engagement we watched a card surcharge get confirmed as a rule and then withdrawn two weeks later with a cutoff date. A shipping multiplier moved twice. A discount ran for thirty days. Every rule the owner ever set, moved.</p>
+
+<p>So the room is built as a slope. Each step up is a bigger kind of change with a bigger possible mess, and the owner climbs by asking for more, never by learning more.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 400" role="img" aria-label="Five steps of change, each larger than the last: a rule, a view, a tool, a new shape of data, and a wall that only the operator may move.">
+    <text class="tm" x="30" y="34">LARGER CHANGE, LARGER POSSIBLE MESS</text>
+    <line class="ln" x1="300" y1="30" x2="820" y2="30"/>
+    <path class="hd" d="M820 25 830 30 820 35z"/>
+
+    <rect class="bs" x="30" y="270" width="150" height="60" rx="3"/>
+    <text class="th" x="42" y="294">A rule</text>
+    <text x="42" y="316">a dated value</text>
+
+    <rect class="bs" x="190" y="220" width="150" height="110" rx="3"/>
+    <text class="th" x="202" y="244">A view</text>
+    <text x="202" y="266">built from a fixed</text>
+    <text x="202" y="283">set of pieces</text>
+
+    <rect class="bx" x="350" y="170" width="150" height="160" rx="3"/>
+    <text class="th" x="362" y="194">A tool</text>
+    <text x="362" y="216">an appliance in</text>
+    <text x="362" y="233">its own sandbox</text>
+
+    <rect class="bx" x="510" y="120" width="150" height="210" rx="3"/>
+    <text class="th" x="522" y="144">A new shape</text>
+    <text x="522" y="166">a migration that</text>
+    <text x="522" y="183">carries its undo</text>
+
+    <rect class="ba" x="670" y="70" width="150" height="260" rx="3"/>
+    <text class="th ta" x="682" y="94">A wall</text>
+    <text x="682" y="116">money, keys,</text>
+    <text x="682" y="133">the ledger</text>
+
+    <line class="ln" x1="30" y1="330" x2="820" y2="330"/>
+    <text class="tm" x="30" y="352">JUDGED BY</text>
+    <text x="30" y="372">a validator</text>
+    <text x="190" y="372">the owner's eye</text>
+    <text x="350" y="372">the gate</text>
+    <text x="510" y="372">gate + undo check</text>
+    <text class="ta" x="670" y="372">the operator only</text>
+    <text class="tm" x="30" y="392">instant</text>
+    <text class="tm" x="190" y="392">instant</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2. The slope. The first two steps take effect at once. The last one is never the owner's to move, and asking for it opens a ticket with a date on it.</figcaption>
+</figure>
+
+<p>A changed rule is a new dated value. If it turns out wrong, the owner re-dates it. A new view is assembled from a fixed catalog of screen pieces and cannot write anything. Only at the third step does new code appear, and it appears inside a sandbox.</p>
+
+<p>Deciding which step a request belongs on is a judgment. We put judgments to a small decision model as typed questions, and when it is unsure the request takes the heavier step.</p>
+
+<h2>Talking to the outside world</h2>
+
+<p>A room can copy itself, try things and throw the copy away. The outside world cannot be copied. An email that has been sent stays sent. This distinction comes from a research paper we lean on, which separates what a system can take back from what it cannot.</p>
+
+<p>The Broker exists to keep that line sharp. Every act that leaves the room follows the same five stages.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 220" role="img" aria-label="An outside act is proposed, simulated, approved, applied and, where possible, compensated. An apply whose outcome is unknown is never retried.">
+    <defs>
+      <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="20" y="40" width="140" height="60" rx="3"/>
+    <text class="th" x="90" y="76" text-anchor="middle">Propose</text>
+    <rect class="bx" x="190" y="40" width="140" height="60" rx="3"/>
+    <text class="th" x="260" y="76" text-anchor="middle">Simulate</text>
+    <rect class="bx" x="360" y="40" width="140" height="60" rx="3"/>
+    <text class="th" x="430" y="76" text-anchor="middle">Approve</text>
+    <rect class="ba" x="530" y="40" width="140" height="60" rx="3"/>
+    <text class="th" x="600" y="76" text-anchor="middle">Apply</text>
+    <rect class="bx" x="700" y="40" width="140" height="60" rx="3"/>
+    <text class="th" x="770" y="76" text-anchor="middle">Compensate</text>
+    <line class="ln" x1="160" y1="70" x2="188" y2="70" marker-end="url(#f3a)"/>
+    <line class="ln" x1="330" y1="70" x2="358" y2="70" marker-end="url(#f3a)"/>
+    <line class="ln" x1="500" y1="70" x2="528" y2="70" marker-end="url(#f3a)"/>
+    <line class="ln" x1="670" y1="70" x2="698" y2="70" marker-end="url(#f3a)"/>
+
+    <text x="90" y="128" text-anchor="middle">described in</text>
+    <text x="90" y="145" text-anchor="middle">typed fields</text>
+    <text x="260" y="128" text-anchor="middle">shown in later</text>
+    <text x="260" y="145" text-anchor="middle">reads as pending</text>
+    <text x="430" y="128" text-anchor="middle">a person, or two</text>
+    <text x="430" y="145" text-anchor="middle">agreeing gates</text>
+    <text x="600" y="128" text-anchor="middle">done, not done,</text>
+    <text x="600" y="145" text-anchor="middle">or unknown</text>
+    <text x="770" y="128" text-anchor="middle">a declared undo,</text>
+    <text x="770" y="145" text-anchor="middle">or declared none</text>
+
+    <line class="la" x1="600" y1="156" x2="600" y2="178"/>
+    <text class="ta" x="600" y="198" text-anchor="middle">unknown is never retried</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3. The life of one outside act. An act whose outcome is unknown waits for a person, because sending a payment twice is worse than sending it late.</figcaption>
+</figure>
+
+<p>A pending act shows up in later reads as though it had already happened, so work can continue while the owner approves a batch at once. Nothing is automatic unless two things agree: the author of that connector marked the kind of act as safe, and the owner opted in. Deleting, spending and sending to new recipients are never automatic.</p>
+
+<p>Every kind of act also declares what would undo it. A refund undoes a charge. Nothing undoes an email, and the room says so before the owner approves.</p>
+
+<p>The Broker guards what goes out. Things coming in from strangers need a door of their own. A public website or a customer's payment page reaches a separate, stateless edge that can do one thing: place a typed request into the room. Public traffic never touches the kernel directly.</p>
+
+<p>The agents that help run the room never hold a credential. An agent that reads a poisoned email can at most propose something, and that proposal still meets the approval step.</p>
+
+<h2>One room, many rooms</h2>
+
+<p>A business is the first room, not the definition of one. A room is one group that decides its own rules, one ordered history, and one set of facts that must always hold. A person, a household, a team, a classroom or a contract could each be one.</p>
+
+<p>A thing is one room if five things are true of it. One party decides how its rules change. Its facts must agree at every instant. Its writes fit one writer working one at a time. It fits in one database. And it keeps working when its neighbours are down. When something fails one of these, there is a known shape for it: a small shared room that both parties elect for a fact two of them own, rooms that send each other messages for facts that need only agree in time, and an index fed by many rooms for a question over all of them.</p>
+
+<p>No transaction spans two rooms. Messages, references and reads do. A message from a neighbour arrives in the inbox like any other request and is numbered in the receiving room's own ledger, so each room can still replay its history from its own records alone.</p>
+
+<h2>The gate</h2>
+
+<p>This is the part we are proudest of, and the part nobody else seems to have built.</p>
+
+<p>When a change is larger than a rule or a view, the gate makes a candidate: the changed code, plus a branch of the room's real data. The copy holds no credentials at all, so keeping it quiet is not a switch someone could leave in the wrong position. A candidate can read everything and say nothing.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 470" role="img" aria-label="The same real events are fed to production and to a candidate. Production's outside acts are sent. The candidate's are recorded and never sent. The two are compared and the owner reads the difference before electing.">
+    <defs>
+      <marker id="f4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="320" y="20" width="220" height="46" rx="3"/>
+    <text x="430" y="48" text-anchor="middle">the business's real events</text>
+    <polyline class="ln" points="430,66 430,96 230,96 230,128" marker-end="url(#f4a)"/>
+    <polyline class="la" points="430,96 630,96 630,128" marker-end="url(#f4b)"/>
+    <text class="tm" x="430" y="116" text-anchor="middle">the same events to both</text>
+
+    <rect class="bx" x="90" y="130" width="280" height="110" rx="3"/>
+    <circle class="gold" cx="112" cy="156" r="6"/>
+    <text class="th" x="128" y="161">Production</text>
+    <text x="108" y="192">today's code</text>
+    <text x="108" y="214">live data</text>
+
+    <rect class="ba" x="490" y="130" width="280" height="110" rx="3"/>
+    <text class="th ta" x="508" y="161">Candidate</text>
+    <text x="508" y="192">changed code</text>
+    <text x="508" y="214">a branch of the data</text>
+
+    <line class="ln" x1="230" y1="240" x2="230" y2="288" marker-end="url(#f4a)"/>
+    <text class="tm" x="242" y="270">outside acts are sent</text>
+    <rect class="bx" x="140" y="290" width="180" height="44" rx="3"/>
+    <text x="230" y="317" text-anchor="middle">the outside world</text>
+
+    <line class="la" x1="630" y1="240" x2="630" y2="288" marker-end="url(#f4b)"/>
+    <text class="ta" x="642" y="270">recorded, never sent</text>
+    <rect class="ba dash" x="540" y="290" width="180" height="44" rx="3"/>
+    <text x="630" y="317" text-anchor="middle">withheld acts</text>
+
+    <polyline class="ln" points="230,334 230,418 278,418" marker-end="url(#f4a)"/>
+    <polyline class="la" points="630,334 630,418 582,418" marker-end="url(#f4b)"/>
+    <rect class="bx" x="280" y="386" width="300" height="64" rx="3"/>
+    <text class="th" x="430" y="412" text-anchor="middle">43 invoices the same, 2 different</text>
+    <text class="tm" x="430" y="434" text-anchor="middle">the owner reads the two, then elects</text>
+  </svg>
+  </div>
+  <figcaption>Figure 4. The shadow run. Nobody writes this test. The business's own week is the test.</figcaption>
+</figure>
+
+<p>That picture is the heart of the gate: the same events, two versions, and a difference a person can read. Money paths are plain code, so their results can be compared exactly. How the difference is found, described and signed has a section of its own, which comes next.</p>
+
+<p>Because a candidate is a copy, two further checks become simple arithmetic. Run a data change forward, then backward, and compare with the original: now "this can be undone" is a computed fact. Install an appliance, remove it, and compare: an appliance that leaves anything behind is not eligible.</p>
+
+<p>Then the owner chooses. The copy was the rehearsal. The elected change is applied to live data, and its undo step is held for a set period. Before the choice, the receipt says plainly what un-choosing would cost.</p>
+
+<p>The first build taught us one rule about that step. It elected the very copy it had rehearsed on, and the rehearsal's rows came into live data with the change: none for a stricter rule, but four rows that never happened for a planted bad one. So the rehearsal copy is now thrown away after the judgment, and a change to rules alone is elected from a fresh copy that carries the code change and nothing else. That is decided and not yet built.</p>
+
+<p>Un-choosing is a new step forward that puts every table back as it stood before the election, followed by a replay of everything that arrived since through the earlier version. The requests that the earlier version would have refused are listed as the cost. On the test bench, choosing and then un-choosing left the room's data identical to before, three times out of three.</p>
+
+<p>For changes that are a matter of taste, the gate can build several candidates and let the owner live with each. Every election is kept, so the room can be opened as it stood on any past day.</p>
+
+<h2>How a change is judged</h2>
+
+<p>We rewrote this part a day after the rest, and it changed more than anything else on the page.</p>
+
+<p>Our first draft judged a candidate the way our factory judges a builder's work: with probes, small commands that each compute one fact, kept from one election to the next like case law. We no longer think that is good enough for a room. A probe checks one thing that the author of the change thought to check, and the mistakes that hurt are the ones nobody thought of. One recent benchmark found that test suites written by AI agents caught fewer than six in ten deliberately planted mistakes. We read that figure once and have not reproduced it, but it matches what we have seen.</p>
+
+<p>A written specification has the same weakness one level up. Somebody has to write it, and only the person who asked can say whether it is right.</p>
+
+<p>A room has something better than either. It already contains one thing its owner trusts: the version running today. So a change is never checked against a description of what it ought to do. It is compared with today's version, and the owner is shown exactly what would be different.</p>
+
+<p class="motto">Production is the specification. The owner signs differences.</p>
+
+<p>Four laws follow from that.</p>
+
+<ol class="rules">
+  <li><span><strong>Production is the specification.</strong> A change is described and judged as a difference from the version the owner already trusts.</span></li>
+  <li><span><strong>Models propose, and nothing a model says is evidence.</strong> A model may offer a candidate, a situation to try, or a sentence describing a difference. Each is checked by running it. No model's opinion passes or fails a change.</span></li>
+  <li><span><strong>Checks belong to the room, not to the change.</strong> Every room is built from the same parts, so the rules that must always hold are written once and inherited by every change in every room.</span></li>
+  <li><span><strong>Builders sit a sealed exam.</strong> The agent writing a change cannot see or touch the checks, so many attempts cannot learn to pass them wrongly. The exam holds only rules the builder was told and cases the owner has ruled on.</span></li>
+</ol>
+
+<p>We also spend our effort in a fixed order. Make a mistake impossible before trying to catch it: an appliance that was never handed the invoices cannot alter one, for any input, and no test is needed to know that. Next comes a short list of sentences that must always be true, such as "the books balance" and "an issued invoice never changes." They are checked inside every write, and a write that would break one is refused. Real books arrive with loose ends, so each sentence carries a list of known exceptions, and that list may only shrink. This layer does not depend on anyone having foreseen the bug, and it holds with every agent switched off. Only after those two does the gate go looking for differences.</p>
+
+<h3>The signed difference</h3>
+
+<p>Today's version and the candidate are given the same situations. Everything that comes out differently is collected: entries in the ledger, outside acts each would propose, and what each seat can see. A model then guesses the shortest rule that describes those differences. The machine tests the guess against every case, and accepts it only if it predicts every difference and predicts none that did not happen.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 450" role="img" aria-label="The same situations are run through today's version and the candidate. Every difference is collected. A short sentence is fitted to the differences and checked against every case, and the owner signs that sentence.">
+    <defs>
+      <marker id="f6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="300" y="20" width="260" height="46" rx="3"/>
+    <text x="430" y="48" text-anchor="middle">the same situations to both</text>
+    <polyline class="ln" points="430,66 430,92 230,92 230,118" marker-end="url(#f6a)"/>
+    <polyline class="la" points="430,92 630,92 630,118" marker-end="url(#f6b)"/>
+
+    <rect class="bx" x="90" y="120" width="280" height="64" rx="3"/>
+    <circle class="gold" cx="112" cy="146" r="6"/>
+    <text class="th" x="128" y="151">Today's version</text>
+    <text class="tm" x="108" y="172">the one the owner trusts</text>
+
+    <rect class="ba" x="490" y="120" width="280" height="64" rx="3"/>
+    <text class="th ta" x="508" y="151">Candidate</text>
+    <text class="tm" x="508" y="172">the proposed change</text>
+
+    <polyline class="ln" points="230,184 230,238 288,238" marker-end="url(#f6a)"/>
+    <polyline class="la" points="630,184 630,238 572,238" marker-end="url(#f6b)"/>
+    <rect class="bx" x="290" y="214" width="280" height="48" rx="3"/>
+    <text x="430" y="243" text-anchor="middle">every difference, collected</text>
+
+    <line class="ln" x1="430" y1="262" x2="430" y2="318" marker-end="url(#f6a)"/>
+    <text class="tm" x="444" y="286">a model guesses the rule;</text>
+    <text class="tm" x="444" y="303">the machine checks it fits every case</text>
+
+    <rect class="ba" x="170" y="320" width="520" height="76" rx="3"/>
+    <text x="430" y="350" text-anchor="middle">Jobs outside the home county, dated on or after 3 Dec,</text>
+    <text x="430" y="370" text-anchor="middle">total 3% more. Nothing else changes.</text>
+    <text class="ta" x="430" y="426" text-anchor="middle">the owner signs this sentence</text>
+  </svg>
+  </div>
+  <figcaption>Figure 5. The signed difference. Nobody writes a specification. It is recovered from what the two versions actually do, and then checked for fit.</figcaption>
+</figure>
+
+<p>Two things fall out of this. Nobody has to write down what the change should do. And slop becomes something we can measure: a change whose effect cannot be described by a short rule is doing things nobody asked for, and the gate refuses it.</p>
+
+<p>The words "nothing else changes" carry a lot of weight, so it matters where they come from. For everything outside the powers a candidate was handed, they are true by construction. For everything inside, they rest on the situations the two versions were tried on, and nobody writes those either. They come from three places.</p>
+
+<dl class="parts">
+  <dt>real history</dt><dd>Every recorded event the business has ever had. Complete about the past.</dd>
+  <dt>invented futures</dt><dd>Real history altered in known ways: a date moved across a year end, an invoice split in two, a message delivered twice. Each alteration has a known right relation to the original, so no expected answer is written.</dd>
+  <dt>a miniature business</dt><dd>Two customers, two jobs, a few amounts. Every possible sequence of actions up to a stated length, tried exhaustively.</dd>
+</dl>
+
+<p>Every run also includes a candidate that changes nothing at all. If that one shows a difference, the comparison itself is broken and the whole report is thrown away. And to score the checks on the change in hand, the gate plants deliberate mistakes in it and counts how many are caught.</p>
+
+<h3>The deciding case</h3>
+
+<p>A request in plain words can usually be read more than one way. So agents write several candidates, deliberately from different readings of the same ask. The machine groups them by what they do. Their code is never compared, because what gets elected is a behaviour. Where two groups disagree, the machine searches for the smallest real situation that separates them and puts it to the owner.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 340" role="img" aria-label="Five candidates fall into two groups by behaviour. The smallest case that separates the groups is put to the owner as a question. The answer removes one group and becomes a rule of the room.">
+    <defs>
+      <marker id="f7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="zone" x="40" y="24" width="360" height="118" rx="4"/>
+    <text class="tm" x="56" y="48">BEHAVIOUR A · REFUNDS THE SURCHARGE</text>
+    <rect class="bs" x="60" y="68" width="100" height="50" rx="3"/>
+    <text x="110" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="170" y="68" width="100" height="50" rx="3"/>
+    <text x="220" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="280" y="68" width="100" height="50" rx="3"/>
+    <text x="330" y="98" text-anchor="middle">candidate</text>
+
+    <rect class="zone" x="460" y="24" width="360" height="118" rx="4"/>
+    <text class="tm" x="476" y="48">BEHAVIOUR B · KEEPS IT</text>
+    <rect class="bs" x="480" y="68" width="100" height="50" rx="3"/>
+    <text x="530" y="98" text-anchor="middle">candidate</text>
+    <rect class="bs" x="590" y="68" width="100" height="50" rx="3"/>
+    <text x="640" y="98" text-anchor="middle">candidate</text>
+
+    <polyline class="ln" points="220,142 220,196" marker-end="url(#f7a)"/>
+    <polyline class="ln" points="640,142 640,196" marker-end="url(#f7a)"/>
+
+    <rect class="ba" x="160" y="198" width="540" height="70" rx="3"/>
+    <text class="th" x="430" y="228" text-anchor="middle">A job is part-paid, then voided.</text>
+    <text x="430" y="252" text-anchor="middle">Refund the surcharge, or keep it?</text>
+
+    <line class="ln" x1="430" y1="268" x2="430" y2="296" marker-end="url(#f7a)"/>
+    <text class="ta" x="430" y="320" text-anchor="middle">the owner's answer removes a group and becomes a rule of the room</text>
+  </svg>
+  </div>
+  <figcaption>Figure 6. The deciding case. The owner is asked only where the request was ambiguous, and always about a concrete case from their own business.</figcaption>
+</figure>
+
+<p>Each answer is kept for good, so the room slowly gathers its owner's rulings and never asks the same thing twice. One weakness is plain to us. If every candidate shares the same misreading, no question appears, so silence from this judge is never taken as proof that the request was clear.</p>
+
+<h3>The held emission</h3>
+
+<p>No amount of checking before an election covers a situation that has never happened. So after an election the previous version is kept running, silently, on every live event. Its results are compared with the new version's. A difference the signed sentence predicted is expected. Any other difference holds the outside act at the Broker, and a person is asked before anything leaves.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 400" role="img" aria-label="After an election, each live event runs through the elected version and, silently, the previous version. If their difference fits the signed sentence the outside act is sent. If it does not, the act is held at the Broker and a person is asked.">
+    <defs>
+      <marker id="f8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="330" y="20" width="200" height="44" rx="3"/>
+    <text x="430" y="47" text-anchor="middle">a live event</text>
+    <polyline class="ln" points="430,64 430,90 230,90 230,116" marker-end="url(#f8a)"/>
+    <polyline class="ln dash" points="430,90 630,90 630,116" marker-end="url(#f8a)"/>
+
+    <rect class="bx" x="90" y="118" width="280" height="64" rx="3"/>
+    <circle class="gold" cx="112" cy="144" r="6"/>
+    <text class="th" x="128" y="149">Elected version</text>
+    <text class="tm" x="108" y="170">now production</text>
+
+    <rect class="bs" x="490" y="118" width="280" height="64" rx="3"/>
+    <text class="th" x="508" y="149">Previous version</text>
+    <text class="tm" x="508" y="170">still running, sends nothing</text>
+
+    <polyline class="ln" points="230,182 230,236 258,236" marker-end="url(#f8a)"/>
+    <polyline class="ln dash" points="630,182 630,236 602,236" marker-end="url(#f8a)"/>
+    <rect class="bx" x="260" y="212" width="340" height="48" rx="3"/>
+    <text x="430" y="241" text-anchor="middle">does the difference fit the signed sentence?</text>
+
+    <polyline class="ln" points="330,260 330,300 190,300 190,328" marker-end="url(#f8a)"/>
+    <text x="204" y="292">it fits</text>
+    <rect class="bx" x="90" y="330" width="200" height="46" rx="3"/>
+    <text x="190" y="358" text-anchor="middle">the act is sent</text>
+
+    <polyline class="la" points="530,260 530,300 670,300 670,328" marker-end="url(#f8b)"/>
+    <text class="ta" x="546" y="292">it does not</text>
+    <rect class="ba" x="550" y="330" width="240" height="46" rx="3"/>
+    <text x="670" y="358" text-anchor="middle">held: a person is asked</text>
+  </svg>
+  </div>
+  <figcaption>Figure 7. The held emission. A situation nobody foresaw becomes a question the first time it occurs, before anything irreversible happens.</figcaption>
+</figure>
+
+<p>This is why the Broker matters so much. Anything inside a room can be replayed and put right. Correctness only has to be settled at the one point where an effect leaves. The price is running each event twice, and we have not yet decided how long the old version stays.</p>
+
+<h3>What the owner reads</h3>
+
+<p>All of this arrives as one receipt. No model writes it. It is assembled by code from counted facts. It also lists any new power the change asks for: a permission, a schedule, a new kind of outside act. The numbers below are invented to show its shape.</p>
+
+<div class="receipt" role="img" aria-label="An example receipt: the request, the one-sentence difference, how it was established, one question for the owner, and what undoing would cost.">You asked:  add 3% to jobs outside the home county.
+
+<b>What this change does, exactly:</b>
+  Jobs outside the home county, dated on or after 3 Dec, total 3% more.
+  Nothing else changes.
+
+<b>How that was established:</b>
+  4,212 past documents     4,209 identical, 3 differ, all 3 fit the sentence
+  50,000 invented futures  every difference fits the sentence
+  Miniature business       every sequence of up to 6 actions: all rules held
+  New powers               none
+  Planted mistakes         197 of 200 caught
+
+<b>One thing only you can answer:</b>
+  A job is part-paid, then voided. Refund the surcharge, or keep it?
+
+Can be undone until 17 Dec. Undoing would lose: nothing.</div>
+<p class="note">An illustration. Every figure in it is made up.</p>
+
+<p>Some things belong to the eye, and we do not pretend a machine can sign for them. How a screen looks is shown to the owner from a real browser. A drafted email is shown beside what was actually sent on the same occasions, and the amounts inside it come from typed fields that are compared exactly.</p>
+
+<h3>What we have not shown</h3>
+
+<p>The first step below has now run once, on a test bench; the three inventions above have not been built. Every ingredient has an ancestor: comparing two versions side by side is common practice, asking a question that separates two candidate programs dates from 2010, and a bank that holds a cheque until the customer rules on it is doing something close to the held emission. We searched for each of the three combinations above and did not find them. That search was a day of reading and is no systematic review, so "not found" is the honest wording.</p>
+
+<p>The whole design leans on one question nobody seems to have answered: can a person who does not program tell a right sentence from a subtly wrong one? The studies we read are thin and point both ways. So we will test it ourselves, in this order.</p>
+
+<div class="steps">
+  <div><b>01</b><span>Replay a room's history exactly, with a do-nothing candidate as the control.<em>Stops if the control cannot be made to show zero differences.</em></span></div>
+  <div><b>02</b><span>Fit one sentence to a planted surcharge change.<em>Stops if no short rule fits with nothing left over, or if a wrong rule is accepted.</em></span></div>
+  <div><b>03</b><span>Force a deciding case from one ambiguous request.<em>Stops if candidates written from different readings still collapse into one behaviour.</em></span></div>
+  <div><b>04</b><span>Hold one outside act on an unpredicted difference.<em>Stops if the act can leave before the comparison.</em></span></div>
+  <div><b>05</b><span>Put five real changes, some planted wrong, to someone who does not program.<em>Stops if they cannot tell the right sentences from the wrong ones.</em></span></div>
+</div>
+
+<h2>An agent that lives in the room</h2>
+
+<p>Each room has one standing author: an AI agent whose memory and unfinished work are stored durably, so a crash or an expired sign-in costs it nothing. It sleeps at no cost and wakes for four reasons. The owner left a note, a check failed or an outside act was held, the developer sent a release, or a schedule the owner enabled came due.</p>
+
+<p>It writes every owner-scale change, which is how a room still reads as one thing after a year of elections. We learned this the hard way. In one of our own comparisons, a single author building a whole app beat three authors sharing every file, and the owner picked the single author's version blind. That was one run of each, so we hold it as a lesson and a thing to keep measuring.</p>
+
+<p>One rule keeps this honest: <strong>the room works with every agent switched off.</strong> Agents make a room changeable. They are never what makes it run.</p>
+
+<h2>The developer's side</h2>
+
+<p>There is still a developer in this story. We call them the operator: the person who learns the business deeply, sets up the room, writes the connectors, and stays on as a maintenance relationship. What they sell is hours returned to the people who work there.</p>
+
+<p>The operator works in a separate place we call the factory, on the operator's own account. The line between the two is strict.</p>
+
+<figure>
+  <div class="plate">
+  <svg viewBox="0 0 860 330" role="img" aria-label="The operator's factory sends each room a release as a proposal. Each room judges it against its own history and returns only an agreement report.">
+    <defs>
+      <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+      <marker id="f5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ha" d="M0 0 10 5 0 10z"/></marker>
+    </defs>
+    <rect class="bx" x="20" y="30" width="220" height="270" rx="3"/>
+    <text class="th" x="38" y="60">The factory</text>
+    <text class="tm" x="38" y="82">the operator's account</text>
+    <text x="38" y="124">builds kernel releases</text>
+    <text x="38" y="146">and connectors</text>
+    <text x="38" y="190">many builders at once,</text>
+    <text x="38" y="212">each piece proved by</text>
+    <text x="38" y="234">its own probes</text>
+
+    <rect class="bx" x="600" y="30" width="240" height="80" rx="3"/>
+    <text class="th" x="618" y="62">Room A</text>
+    <text class="tm" x="618" y="86">its owner's account</text>
+    <rect class="bx" x="600" y="125" width="240" height="80" rx="3"/>
+    <text class="th" x="618" y="157">Room B</text>
+    <text class="tm" x="618" y="181">its owner's account</text>
+    <rect class="bx" x="600" y="220" width="240" height="80" rx="3"/>
+    <text class="th" x="618" y="252">Room C</text>
+    <text class="tm" x="618" y="276">its owner's account</text>
+
+    <line class="la" x1="240" y1="55" x2="598" y2="55" marker-end="url(#f5b)"/>
+    <text class="ta" x="420" y="47" text-anchor="middle">a release, as a proposal</text>
+    <line class="ln dash" x1="600" y1="88" x2="242" y2="88" marker-end="url(#f5a)"/>
+    <text class="tm" x="420" y="105" text-anchor="middle">an agreement report, nothing more</text>
+
+    <line class="la" x1="240" y1="150" x2="598" y2="150" marker-end="url(#f5b)"/>
+    <line class="ln dash" x1="600" y1="183" x2="242" y2="183" marker-end="url(#f5a)"/>
+    <line class="la" x1="240" y1="245" x2="598" y2="245" marker-end="url(#f5b)"/>
+    <line class="ln dash" x1="600" y1="278" x2="242" y2="278" marker-end="url(#f5a)"/>
+  </svg>
+  </div>
+  <figcaption>Figure 8. The operator never deploys to a room. A release becomes a candidate in each room, and each owner elects it in their own time.</figcaption>
+</figure>
+
+<p>A release that changes two invoices in one room and none in twenty-nine tells the operator exactly where to look, before anyone was affected. When the operator does need to look inside a room, they see names and counts and never contents. Each look states a reason and an expiry, and is written to that room's ledger before any answer comes back.</p>
+
+<p>The factory is where our existing tool lives. <a href="https://github.com/popmechanic/ultrapowers">ultrapowers</a> takes a plan, hands its pieces to a pool of AI builders working at the same time on disposable machines, and accepts each piece only when the plan's own probes pass. The person stays close to planning and far from implementation. The factory keeps working that way. The gate grew from the same instinct, a computed fact and a human who chooses, but a room has something a new project lacks: a version its owner already trusts. So in a room the probes give way to the signed difference.</p>
+
+<h2>Ten rules</h2>
+
+<p>Everything above follows from these. A design that breaks one is wrong, however tidy it looks.</p>
+
+<ol class="rules">
+  <li>The developer's code, the business's data: the business always owns its data and can take it away.</li>
+  <li>A room builds on what Cloudflare runs. Running on the owner's own machines is expected to follow.</li>
+  <li>One person can read the whole kernel.</li>
+  <li>The room works with every agent switched off.</li>
+  <li>Money never moves on a model's discretion.</li>
+  <li>Change is data before it is code.</li>
+  <li>Nothing reaches production except by election, and the kernel is not on the ballot.</li>
+  <li>Agents never hold credentials. Every outside act goes through the Broker and into one ledger.</li>
+  <li>One author per change.</li>
+  <li>A judgment is a question, a fact is a computation, and a measurement states how many times it was taken. At the gate a judgment may suggest, and it never passes or fails a change.</li>
+</ol>
+
+<h2>What it is built on</h2>
+
+<p>We chose Cloudflare's open runtime, <a href="https://github.com/cloudflare/workerd">workerd</a>, because its building blocks match this design closely and because it is open source. A Durable Object is a small program with its own private database that only one copy of ever runs. That is our kernel. An appliance's tables live in the room's own database, under its own name. A Dynamic Worker is code loaded at run time into a sandbox that can reach only what it is handed. That is an appliance.</p>
+
+<p>Rule two matters here. workerd's first self-hosted release (2026-12-03) runs these pieces on your own machines, experimentally. Neither it nor Cloudflare can copy a Durable Object's data, so a candidate's copy is a branch of the room's database, made with Doltlite, a version of SQLite with branches. On Cloudflare it held a million rows in 42 MB, made a branch in a median of 34 ms, and merged a moved production back into a candidate in a median of 58 to 78 ms (ten merges on each of two copies, 6 December 2026).</p>
+
+<p>The live copies that pages keep in sync are TinyBase stores. Each store is its own Durable Object, which the kernel admits a page to.</p>
+
+<h2>How we will find out if we are wrong</h2>
+
+<p>We are building this in an order where each step can stop the project.</p>
+
+<div class="steps">
+  <div><b>01</b><span>Test the building blocks on Cloudflare, including the room's database with branches at a realistic size.<em>Stops if that database cannot hold a room there.</em></span></div>
+  <div><b>02</b><span>Build the smallest room, with the agents switched off.<em>Stops if the kernel cannot stay inside its line budget.</em></span></div>
+  <div><b>03</b><span>Hold the first election on one real request, judged by its difference from the running version over real history.<em>Stops if replay cannot be made exact, which a do-nothing candidate shows on every run. The five steps listed under “What we have not shown” follow from here.</em></span></div>
+  <div><b>04</b><span>Run the new room against an existing business system's entire history.<em>Stops if the count of differing invoices does not reach zero. It needs a record of what came in, so a recorder goes into the existing system first.</em></span></div>
+  <div><b>05</b><span>Let the standing author handle a month of requests.<em>Stops if fewer than about four in ten are absorbed without the operator.</em></span></div>
+</div>
+
+<h3>What the first build showed</h3>
+
+<p>Steps one to three ran once, on 6 December 2026, on a volunteer project's app with no users and no money, with every agent switched off. Nothing stopped them. The ported app agreed with the original on 310 of 310 scripted requests. The kernel came to 1,199 of its 2,000 lines. A candidate that changed nothing showed zero differences in five runs out of five on Cloudflare, and a planted change showed exactly the eight requests it touched. One rule followed the original app rather than our brief: the app lets a document go straight from draft to verified when a group is named, so the stricter rule was kept out and became the first build's candidate for election instead.</p>
+
+<p>It also found three limits we have not solved. Clearing out old branches pauses the room for about twenty seconds at 42 MB. One large write took the database's memory to 183 MB, past Cloudflare's documented limit of 128 MB, and one request in that test failed for a reason we did not capture. And judging one change over about 320 events took half a minute to a minute, which is too slow for the small steps of the slope. None of this tested money, and the history was scripted rather than real, so steps two and three still owe their money readings.</p>
+
+<p>Step four is our favourite. The rebuild does not replace the system a business runs today. It runs for office against it. The new room is fed the old system's real records until it reproduces every historical invoice, and then the owner elects it. No migration day exists, and the old system stays available as the way back.</p>
+
+<p>Looking at one real system taught us two things about this step. A working business is rarely one program. The one we looked at is about twenty small tools, each keeping its own records. So the rebuild sorts them by a single question, whether a tool owns facts nobody else owns, and moves them across one election at a time, starting with orders and money. And those tools keep results, with no record of what came in. A recorder that writes down every action and every outside answer has to go into the old system now, because history that was never recorded cannot be replayed later.</p>
+
+<p>Some results would tell us the whole idea is wrong. If owners find elections tiresome, if the slope absorbs well under half of what they ask for, if one injected instruction ever causes an unapproved outside act, if an owner signs a sentence that turns out to be wrong, or if the owner simply stops using it, we will have learned something more important than the design.</p>
+
+<h2>Standing on other people's work</h2>
+
+<p>Very little here is new on its own. The idea that people should be able to reshape their own tools comes from <a href="https://www.inkandswitch.com/essay/malleable-software/">Ink &amp; Switch's essay on malleable software</a>. The case for extensions that receive narrow capabilities and nothing else is made well by <a href="https://jeremymorrell.dev/blog/extensible-software-in-the-age-of-llms/">Jeremy Morrell</a>. The line between what a system can take back and what it cannot comes from <a href="https://arxiv.org/abs/2608.25512">a paper on composability</a> from Peking University and DeepSeek.</p>
+
+<p><a href="https://github.com/cloudflare/cloudflare-os">Cloudflare OS</a> showed us the layout of one supervisor with a sandboxed child per app, and a careful life cycle for outside acts. We studied it closely and decided to borrow its patterns and none of its code. It is built for large companies sharing many apps, and we want something one person can read. <a href="https://github.com/earendil-works/pi/tree/main/packages/durable">Pi Durable</a> showed what an agent looks like when it saves its work before showing it.</p>
+
+<p>The order in which we spend effort on checking, impossible first and a person's question last, is adapted from a talk by Lauren Tan. Comparing two versions of a program by what they do goes back to research from 1994.</p>
+
+<p>What we believe we are adding is the gate: candidates on branches of the room's data, elections in place of deployments, and a way of judging a change by the sentence that describes its difference from today.</p>
+
+<h2>An invitation</h2>
+
+<p>This is the beginning. The sketch behind this post ends with the words "argue with it," and we mean that. If you run a small business on software you are afraid to touch, or you are the developer who built it and worries about leaving, we would like to hear what this gets wrong.</p>
+
+<footer>
+  Written at the end of one long research sitting, December 2026. The section on how a change is judged was added the next day, and the page was then brought into line with the revised sketch. It was brought up to date again on 6 December, after the first build. Figures are drawn by hand and describe a design, not a measurement.
+</footer>
+
+</main>
+</body>
+</html>

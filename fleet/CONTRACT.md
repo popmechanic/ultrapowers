@@ -166,7 +166,7 @@ evidence repository.
   into a temp directory — and a launch whose two files cannot be fetched is refused before any push;
   the launch line carries `compiler=<sha>` → read every command word of every task's `Run:`
   probes and of the plan's `Check:` lines against `SANDBOX_TOOLCHAIN` in `fleet/toolchain.mjs` (the
-  image's tools plus the delta `fleet/setup-script.mjs` installs: node, bun, celld, pytest) and
+  image's tools plus the delta `fleet/setup-script.mjs` installs: node, bun, workerd, pytest) and
   refuse a word outside it, one line per word — `launch: task <id>: probe runner '<word>' is not
   in the sandbox toolchain — <line>`, `check` where a task id would be — before anything is
   pushed (#645) → read the pool
@@ -229,16 +229,16 @@ evidence repository.
      `systemctl --user` has no address before `user@.service` is up, and the image lingers `exedev`
      by a marker file, so the script never calls `loginctl`;
   2. install the toolchain: node 24.22.1, bun 1.4.4,
-     celld 0.6.1 (the one `.gz` asset from
-     `github.com/denoland/celld`, verified with `sha256sum -c` against the digest the plugin records
-     beside bun's version — `CELLD_SHA256` in `fleet/setup-script.mjs`, since the release carries no
+     workerd 1.20261205.1 (the one `workerd-linux-64.gz` asset from
+     `github.com/cloudflare/workerd`, verified with `sha256sum -c` against the digest the plugin records
+     beside bun's version — `WORKERD_SHA256` in `fleet/setup-script.mjs`, since the release carries no
      sums file and `gh attestation verify` needs a token the sandbox does not hold — then decompressed
-     and installed at `/usr/local/bin/celld` mode 0755, never through the vendor's installer script
-     and never under `/usr/local/lib/fleet`), and pytest by the image's `uv pip install --system --break-system-packages`, pinned to
+     and installed at `/usr/local/bin/workerd` mode 0755, never through npm and never under
+     `/usr/local/lib/fleet`), and pytest by the image's `uv pip install --system --break-system-packages`, pinned to
      `pytest==7.4.4` and `pytest-xdist==3.4.0` with their dependencies `pluggy==1.4.0`,
      `packaging==24.0`, `iniconfig==1.1.1` and `execnet==2.0.0` — exactly the versions noble's
      packages shipped; uv is a package manager and queries PyPI, but with all six pinned it
-     resolves nothing fresh. The node, bun and celld fetch-and-verify jobs run at once,
+     resolves nothing fresh. The node, bun and workerd fetch-and-verify jobs run at once,
      each its own background job waited on by its own pid, so any failure still stops the script;
      each step is preceded by a `stamp` line (UTC to the millisecond, `setup: <step>`) in
      `$HOME/fleet-setup.log`, and a last `stamp done` follows the unit start;

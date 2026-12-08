@@ -91,16 +91,31 @@ it. The parcelling follows the plan's: one task owns one module, so two tasks
 never write one store, and the client's `WsSynchronizer` dials `/sync/<module>`
 for the module it reads.
 
-A Durable Object **Facet** is not that shape while celld cannot carry a facet's
-WebSocket. celld runs facets (`ctx.facets`, on 0.5.0 and later; each with its own
-SQLite file since 0.6.0), and a facet answers a plain request. But on celld 0.6.1 the
-`101` a facet returns still reaches the client without its upgrade (`Missing
-upgrade header`), both for a facet started from a loaded Worker and for one
-started from the app's own class through `ctx.exports`, while a named Durable
-Object's socket echoes and closes cleanly on the same build (macOS arm64,
-2026-10-01, n=1 run each; denoland/celld#210 was closed as not planned on
-2026-09-17). A plan that wants facets keeps them behind a flag, and only for
-verbs that are not sockets.
+A Durable Object **Facet** carries a socket on workerd, the runtime the sandbox runs
+(#1623). On workerd 1.20261205.1 a root that returns
+`this.ctx.facets.get('<module>', () => ({ class: this.ctx.exports.<Module> })).fetch(req)`
+hands the client a working `WsSynchronizer`: two clients on one facet synced, a second
+module's facet stayed empty, and the store read back after a restart (Linux x86_64,
+2026-12-07, n=1 run). celld 0.6.1 could not do this (`Missing upgrade header`), which is why
+the module objects above are the shape. They stay the default until facets have been read
+on n=5 runs; a plan that puts each module in a facet of the root is an `experiment` and
+says so, with the module-object shape as its rollback.
+
+**Running it on the sandbox.** The sandbox has `workerd` on its PATH, pinned by version and
+digest in `fleet/setup-script.mjs`; it is the runtime Cloudflare deploys, so serve the app
+with it and not with another runtime. `workerd serve wrangler.json --experimental -s
+http=0.0.0.0:$PORT` reads the same wrangler config a deploy does and serves the built page
+from its `assets` directory beside the Worker, so the page and the sync share one process
+and one port, with no second page server. `--experimental` is what `assets` needs. Three
+things follow from it:
+
+- workerd bundles `main` with esbuild, so a TinyApp names `esbuild` after `dev:` on its
+  Dependencies line; without it the serve exits with `esbuild not found`.
+- The Durable Objects' databases land in `.wrangler/state/workerd/` beside the config.
+  The app's `.gitignore` covers `.wrangler/` and `node_modules/` from the first commit, so
+  no builder's database is ever merged as text (#1608).
+- Stop it with a kill, not a drain: after a WebSocket has been open `SIGTERM` waited about
+  9 s, while a `SIGKILL` frees the port at once and loses nothing saved (2026-12-07, n=2).
 
 A new app's **first build** does not use the generator: it starts from an empty repository
 and one author writes the page as ordinary React, as `first-build.md` says (operator,
@@ -145,10 +160,10 @@ A plan that publishes carries two header lines, verbatim:
 
 and sets the Worker's `name` in the app's wrangler config. The Cloudflare account
 goes in the app's `deploy` script, never in the config: `"deploy": "bun run pack &&
-CLOUDFLARE_ACCOUNT_ID=<id> bunx wrangler deploy --config <wrangler config>"`. celld
-refuses `account_id` and `workers_dev` in the config it starts from (radio-station,
-2026-09-29: `celld deploy does not support these config keys: account_id,
-workers_dev`). The Publish line runs once the plan's tasks have merged; the Verify
+CLOUDFLARE_ACCOUNT_ID=<id> bunx wrangler deploy --config <wrangler config>"`. The rule
+began when celld refused `account_id` and `workers_dev` in the config it started from
+(radio-station, 2026-09-29); workerd ignores both with a warning (2026-12-07), and the
+rule stays so the account has one home, the deploy script. The Publish line runs once the plan's tasks have merged; the Verify
 line exits 0 only when the deployed Worker answers `/health`.
 
 ## The engine boundary

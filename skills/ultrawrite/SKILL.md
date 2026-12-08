@@ -59,7 +59,7 @@ no `node_modules`, so the command installs what it needs), `**Verify:** <probe c
 (run with `ULTRA_PUBLISH_URL` set to the first `https://…workers.dev` URL the deploy
 printed; it must read that variable), and optionally `**Rollback:** <command>` (run once
 when the verify exits non-zero); the account id is the `CLOUDFLARE_ACCOUNT_ID=` prefix in
-the target's `deploy` script, never a plan line and never `wrangler.jsonc`, which celld refuses it in. The parser prints the three as `publish: {deploy, verify,
+the target's `deploy` script, never a plan line and never `wrangler.jsonc`. The parser prints the three as `publish: {deploy, verify,
 rollback}`.
 
 An optional `**Closes:**` line names the tickets the plan closes. It sits directly under

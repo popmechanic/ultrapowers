@@ -8,17 +8,17 @@ export const SETUP_SCRIPT_MAX_BYTES = 10240
 export const SETUP_SCRIPT_BUDGET_BYTES = 9216
 export const NODE_VERSION = '24.22.1'
 export const BUN_VERSION = '1.4.4'
-export const CELLD_VERSION = '0.6.1'
-export const CELLD_SHA256 = '79a8253cff5d4e8a4a9f7a2611e393390f7fe9025f00e88467875b007c44866b'
+export const WORKERD_VERSION = '1.20261205.1'
+export const WORKERD_SHA256 = '4110a861ef9cf1b5757349fb329ec6537266a64b70c83aa717836ac44e6072a1'
 
 const NODE_TARBALL = `node-v${NODE_VERSION}-linux-x64.tar.xz`
 const NODE_URL = `https://nodejs.org/dist/v${NODE_VERSION}/${NODE_TARBALL}`
 const SHASUMS_URL = `https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt`
 const BUN_URL =
   `https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip`
-const CELLD_ASSET = 'celld-x86_64-unknown-linux-gnu.gz'
-const CELLD_URL =
-  `https://github.com/denoland/celld/releases/download/v${CELLD_VERSION}/${CELLD_ASSET}`
+const WORKERD_ASSET = 'workerd-linux-64.gz'
+const WORKERD_URL =
+  `https://github.com/cloudflare/workerd/releases/download/v${WORKERD_VERSION}/${WORKERD_ASSET}`
 
 const BOOTSTRAP_TAG = 'FLEET_BOOTSTRAP_EOF'
 const UNIT_TAG = 'FLEET_UNIT_EOF'
@@ -94,14 +94,14 @@ sudo -n tar -xJf ${NODE_TARBALL} -C /usr/local --strip-components=1 ) & node_pid
 unzip -q -o bun.zip
 sudo -n install -m 0755 bun-linux-x64/bun /usr/local/bin/bun
 sudo -n ln -sf bun /usr/local/bin/bunx ) & bun_pid=$!
-# celld: the pinned release, against the digest the plugin records.
-( curl -fsSL -o ${CELLD_ASSET} ${CELLD_URL}
-echo '${CELLD_SHA256}  ${CELLD_ASSET}' | sha256sum -c -
-gzip -dc ${CELLD_ASSET} >celld
-sudo -n install -m 0755 celld /usr/local/bin/celld ) & celld_pid=$!
+# workerd: the pinned release, against the digest the plugin records.
+( curl -fsSL -o ${WORKERD_ASSET} ${WORKERD_URL}
+echo '${WORKERD_SHA256}  ${WORKERD_ASSET}' | sha256sum -c -
+gzip -dc ${WORKERD_ASSET} >workerd
+sudo -n install -m 0755 workerd /usr/local/bin/workerd ) & workerd_pid=$!
 wait "$node_pid"
 wait "$bun_pid"
-wait "$celld_pid"
+wait "$workerd_pid"
 
 # pytest: the image's uv, every distribution pinned to what noble's packages shipped.
 stamp pytest
