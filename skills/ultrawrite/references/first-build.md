@@ -34,7 +34,8 @@ the UI paragraph, and no place step.
    - `client/src/app.tsx` exporting `App`, a React component taking `{store}` and drawing the
      whole page from it;
    - a `dev` script in `package.json` that serves the page, and the sync it needs, on
-     `0.0.0.0` at the port in `PORT`.
+     `0.0.0.0` at the port in `PORT`: it builds the page into the Worker's `assets`
+     directory, then runs `workerd serve wrangler.json --experimental -s http=0.0.0.0:$PORT`.
 4. **Place the theme** in a clone of the target, before the plan is written, since the plan
    lists what it writes. Run `bun install` in `<plugin-root>/skills/ultrawrite/themes` once,
    then `bun <plugin-root>/skills/ultrawrite/themes/place.ts --theme <theme> --app <clone>`,
@@ -52,11 +53,12 @@ the UI paragraph, and no place step.
      *A person who has never seen the page should be able to use it without instructions:
      what is saved is always visible, and the next thing to do is obvious.*; the stack (Bun,
      TypeScript, React, one TinyBase `MergeableStore` synced over a `WsSynchronizer` to a
-     Durable Object with a SQLite persister; `celld` is on the sandbox's PATH); the UI
-     paragraph below; that the repository starts empty but for the README, the record and the
-     theme, and its layout beyond the three names is the builder's; the three names; and
-     *You are the only author: how the page reads to a person, its order, its words and what
-     it shows, is yours to design.*
+     Durable Object with a SQLite persister; `workerd`, the runtime Cloudflare deploys, is on
+     the sandbox's PATH and serves it, as `greenfield-stack.md` says under "Running it on the
+     sandbox"); the UI paragraph below; that the repository starts empty but for the README,
+     the record and the theme, and its layout beyond the three names is the builder's; the
+     three names; and *You are the only author: how the page reads to a person, its order,
+     its words and what it shows, is yours to design.*
    - **The UI paragraph**, with `<version>` the `sdk` of the `ui` cell in
      `skills/ultrawrite/stories/policy.json` and `<name>` the theme step 4 placed:
 
@@ -82,10 +84,13 @@ the UI paragraph, and no place step.
    `built` with the new plan id (the old id moves to the plan's `history`) and keep following
    this recipe, whatever the route line says, until a first build has merged.
 8. **Launch held** (`--hold`) on that repository: one commit holding the README,
-   `stories/product.json` and `client/src/theme/`. Keep the plan itself in an untracked folder
-   of the clone (`plans/`, named in `.git/info/exclude`), since `plan_check.py` reads the plan
-   from inside the target's checkout. The routing rule reads a one-task plan as inline; a
-   first build goes to the fleet anyway, for the sandbox, the proof and the pull request.
+   `stories/product.json`, `client/src/theme/` and a `.gitignore` of `node_modules/` and
+   `.wrangler/`. workerd keeps the app's databases under `.wrangler/state/workerd/`, and the
+   rule is at base so no builder's database is ever merged as text (#1608). Keep the plan
+   itself in an untracked folder of the clone (`plans/`, named in `.git/info/exclude`), since
+   `plan_check.py` reads the plan from inside the target's checkout. The routing rule reads a
+   one-task plan as inline; a first build goes to the fleet anyway, for the sandbox, the proof
+   and the pull request.
 9. **Touch 2 is the real app.** Serve it from the run's sandbox (`bun run dev` as a user unit,
    `ssh exe.dev share port <vm> <port>`). A draft whose only red probe is the serve probe is
    still worth serving: read the red before judging the app.
